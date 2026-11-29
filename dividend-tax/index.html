@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>股利合併 vs 28% 分離課稅試算（115 年度）｜Sumpan 算盤</title>
+<meta name="description" content="免費線上試算：填薪資、利息、股利，馬上比較股利合併計稅與 28% 分離課稅的稅額。115、114 年度數字，資料不離開你的瀏覽器。">
+<link rel="canonical" href="https://getsumpan.github.io/dividend-tax/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sumpan 算盤">
+<meta property="og:title" content="股利合併 vs 28% 分離課稅試算（115 年度）｜Sumpan 算盤">
+<meta property="og:description" content="免費線上試算：填薪資、利息、股利，馬上比較股利合併計稅與 28% 分離課稅的稅額。115、114 年度數字，資料不離開你的瀏覽器。">
+<meta property="og:url" content="https://getsumpan.github.io/dividend-tax/">
+<meta property="og:locale" content="zh_TW">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"股利合併 vs 分離課稅試算","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="mark" href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="3" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="11" x2="28" y2="11" stroke="currentColor" stroke-width="2"/><g fill="#8C3B2E"><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="21" cy="7" r="2.6"/><circle cx="9" cy="19" r="2.6"/><circle cx="21" cy="23" r="2.6"/></g><g stroke="currentColor" stroke-width="1.2"><line x1="9" y1="3" x2="9" y2="27" opacity=".5"/><line x1="15" y1="3" x2="15" y2="27" opacity=".5"/><line x1="21" y1="3" x2="21" y2="27" opacity=".5"/></g></svg><span>Sumpan 算盤</span></a>
+<nav class="main" aria-label="主選單"><a href="../dividend-tax/" aria-current="page">股利試算</a><a href="../faq/">常見問題</a><a href="../refund/">退款政策</a></nav>
+</div></header>
+<main>
+<div class="wrap">
+<h1>股利該合併計稅，還是 28% 分離課稅？</h1>
+<p class="lede">填你家的薪資、利息和股利，結果會立刻比較兩種報稅方式各要繳多少。數字只在你的瀏覽器裡計算，不會傳出去。</p>
+
+<div class="calc">
+<form class="inputs" id="f" novalidate>
+<fieldset>
+<legend>申報戶</legend>
+<div class="f"><label for="year">所得年度<small>115 年度在 2027 年 5 月申報</small></label>
+<select id="year" name="year"><option value="115" selected>115 年度</option><option value="114">114 年度</option></select></div>
+<div class="f"><span id="m-l">有配偶一起申報嗎</span>
+<div class="seg" role="radiogroup" aria-labelledby="m-l">
+<label><input type="radio" name="married" value="0" checked><span>沒有</span></label>
+<label><input type="radio" name="married" value="1"><span>有</span></label></div></div>
+<div class="f"><label for="n">未滿 70 歲的人數<small>本人、配偶、受扶養親屬合計</small></label><input id="n" name="n" type="number" inputmode="numeric" min="0" step="1" value="1"></div>
+<div class="f"><label for="n70">70 歲以上的人數<small>限本人、配偶、直系尊親屬</small></label><input id="n70" name="n70" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+<p class="note" id="heads-hint" hidden>有配偶時，兩欄人數合計至少要 2 人（本人加配偶）。</p>
+</fieldset>
+<fieldset>
+<legend>全年所得（元）</legend>
+<div class="f"><label for="w1">本人薪資收入</label><input id="w1" name="w1" type="text" inputmode="numeric" value="800,000"></div>
+<div class="f" id="w2-row" hidden><label for="w2">配偶薪資收入</label><input id="w2" name="w2" type="text" inputmode="numeric" value="0"></div>
+<div class="f"><label for="interest">利息所得<small>不含郵局存簿免稅利息</small></label><input id="interest" name="interest" type="text" inputmode="numeric" value="20,000"></div>
+<div class="f"><label for="other">其他所得<small>租賃、執行業務等的淨額</small></label><input id="other" name="other" type="text" inputmode="numeric" value="0"></div>
+<div class="f"><label for="div">股利所得<small>扣繳憑單 54C 合計，ETF 只填股利部分</small></label><input id="div" name="div" type="text" inputmode="numeric" value="600,000"></div>
+</fieldset>
+</form>
+
+<section class="result" aria-live="polite" aria-label="試算結果">
+<p class="verdict" id="verdict"></p>
+<p class="verdict-sub" id="verdict-sub"></p>
+<div class="rod a"><div class="lbl"><span>合併計稅</span><b id="ta"></b></div><svg id="rod-a" viewBox="0 0 400 30" aria-hidden="true"></svg></div>
+<div class="rod b"><div class="lbl"><span>28% 分離課稅</span><b id="tb"></b></div><svg id="rod-b" viewBox="0 0 400 30" aria-hidden="true"></svg></div>
+<p class="scale" id="scale"></p>
+<details class="how"><summary>看計算過程</summary>
+<table class="steps"><tbody id="steps"></tbody></table>
+</details>
+<div class="warnbox">這個試算沒有算：列舉扣除與身障、長照、幼兒、房租、教育學費等特別扣除額，夫妻各類所得分開計稅，最低稅負制。有這些情況的人實際稅額可能更低。結果僅供參考，以財政部電子申報系統為準。</div>
+</section>
+</div>
+
+<section class="upsell narrow">
+<h2>想算得更完整？</h2>
+<p>同樣的計算有試算表版本，公式全部公開，可以存在自己的電腦或 Google 雲端硬碟。</p>
+<ul>
+<li><a href="https://frostbite765.gumroad.com/l/dividend-tax-tw-free">免費精簡版試算表</a>：和這一頁算的範圍相同。</li>
+<li><a href="https://frostbite765.gumroad.com/l/dividend-tax-tw">完整版試算表 NT$290</a>：加上列舉與各項特別扣除額、受扶養親屬薪資、逐筆配息的二代健保補充保費，以及股利 0 到 1,000 萬元的敏感度表。購買後 7 天內可退款。</li>
+</ul>
+<h2>怎麼看這個結果</h2>
+<p>合併計稅是把股利加進綜合所得，再用股利的 8.5% 抵減稅額，每戶最多抵 8 萬元，抵不完的可以退稅。分離課稅是股利另外按 28% 計稅。</p>
+<p>以 115 年度來說，綜合所得淨額（含股利）在 519 萬元以下、也就是 30% 級距以內時，合併計稅通常比較划算；要進到 40% 級距，分離課稅才可能比較省。有配偶時，工具會自動比較「全部合併」「本人薪資分開」「配偶薪資分開」三種算法，取稅額最低的一種。</p>
+<p class="note">稅制數字：115 年度免稅額 10.1 萬、標準扣除額 13.6 萬（有配偶 27.2 萬）、薪資特別扣除額 22.7 萬，級距上限 61 萬／138 萬／277 萬／519 萬；114 年度依財政部公告。115 年度每人基本生活費尚未公告，暫用 21.3 萬。最後查核：2026-11-29。</p>
+</section>
+</div>
+
+</main>
+<footer class="site"><div class="wrap">
+<p>Sumpan 算盤提供的是試算工具，作者不是會計師或記帳士，不提供個人報稅諮詢，也不推薦任何股票或基金。結果僅供參考，不構成稅務或投資建議；實際稅額以財政部電子申報系統計算結果為準。</p>
+<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　稅制數字最後查核：2026-11-29</p>
+<p>© 2026 Sumpan 算盤</p>
+</div></footer>
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+</body>
+</html>
