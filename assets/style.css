@@ -89,3 +89,41 @@ table.steps td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
 .prose p,.prose li{max-width:40em}
 .faq dt{font-weight:700;font-family:var(--serif);font-size:18px;margin-top:28px}
 .faq dd{margin:6px 0 0}
+
+/* 問答式精靈（補充保費、勞退自提） */
+.wiz{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.wiz .prog{font-size:14px;color:var(--muted);margin:0 0 4px}
+.wiz .bar{height:4px;background:var(--line);border-radius:2px;margin:0 0 16px;overflow:hidden}
+.wiz .bar i{display:block;height:100%;background:var(--jade);transition:width .3s}
+.q h2{font-size:21px;margin:0 0 6px}
+.q .hint{font-size:14px;color:var(--muted);margin:0 0 14px}
+.opts{display:grid;gap:8px;margin:0 0 8px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.5}
+.opts label:has(input:checked){border-color:var(--jade);background:var(--jade-soft)}
+.opts input{margin-top:4px;accent-color:var(--jade)}
+.opts small{display:block;color:var(--muted);font-size:13px}
+.qnav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.qnav .btn{min-width:110px}
+.wiz.all .q{border-bottom:1px dashed var(--line);padding-bottom:16px;margin-bottom:16px}
+.items{list-style:none;margin:0 0 10px;padding:0}
+.items li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 36px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.items select,.items input,.wiz textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.items input{text-align:right}
+.items .org{grid-column:1/-1;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.items button.del{background:none;border:1px solid var(--line);border-radius:6px;height:38px;color:var(--muted);cursor:pointer;font-size:18px}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.adds button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--jade);color:var(--jade);background:transparent;border-radius:999px;cursor:pointer}
+.wiz textarea{min-height:96px;text-align:left}
+table.list{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.list th,table.list td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.list td.n,table.list th.n{text-align:right;white-space:nowrap}
+table.list td small{display:block;color:var(--muted)}
+.big{font-family:var(--serif);font-size:34px;line-height:1.2;margin:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.kpis div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpis b{display:block;font-size:20px}
+.kpis span{font-size:13px;color:var(--muted)}
+.ai{margin-top:16px;font-size:14px}
+.ai .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ai a,.ai button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+.items .org input{width:auto;margin:0;accent-color:var(--jade)}

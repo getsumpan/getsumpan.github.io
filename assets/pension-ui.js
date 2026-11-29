@@ -1,0 +1,63 @@
+(function () {
+  "use strict";
+  var C = window.SumpanPension, F = window.SumpanFmt, $ = function (id) { return document.getElementById(id); };
+  var KEY = "sumpan-pension-v1", IDS = ["wage", "salary", "prior", "w2", "n", "n70", "kids", "interest", "other", "itemized", "special"];
+  var sel = $("start"), now = new Date(), cm = now.getFullYear() === 2026 ? now.getMonth() + 1 : 12;
+  for (var m = 1; m <= 12; m++) sel.insertAdjacentHTML("beforeend", '<option value="' + m + '"' + (m === cm ? " selected" : "") + ">" + m + " 月</option>");
+  function radio(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ""; }
+  var salaryTouched = false;
+  $("salary").addEventListener("input", function () { salaryTouched = true; });
+  $("wage").addEventListener("input", function () { if (!salaryTouched) $("salary").value = F.num(F.parse($("wage").value) * 13); });
+  var last = null;
+  function run() {
+    var married = radio("married") === "1"; $("w2-row").hidden = !married;
+    var inp = { wage: F.parse($("wage").value), salary: F.parse($("salary").value), startMonth: +sel.value, pct: +radio("pct"),
+      prior: F.parse($("prior").value), married: married, w2: F.parse($("w2").value), n: F.parse($("n").value), n70: F.parse($("n70").value),
+      kids: F.parse($("kids").value), interest: F.parse($("interest").value), other: F.parse($("other").value),
+      itemized: F.parse($("itemized").value), special: F.parse($("special").value) };
+    var s = {}; IDS.forEach(function (k) { s[k] = $(k).value; }); s.pct = inp.pct; s.start = inp.startMonth; s.married = married; s.touched = salaryTouched;
+    F.store(KEY, s);
+    var short = inp.n + inp.n70 < (married ? 2 : 1); $("heads-hint").hidden = !short;
+    var r = C.calc(inp); last = { inp: inp, r: r };
+    if (short) { ["k-month", "k-contrib", "k-ratio", "k-full"].forEach(function (k) { $(k).textContent = "—"; }); $("steps").innerHTML = ""; $("saved").textContent = "—"; $("sum").textContent = "請先把家裡人數填完整（要含你自己）。"; return; }
+    $("saved").textContent = "少繳 " + F.money(r.saved);
+    if (!inp.wage) $("sum").textContent = "先填月薪。";
+    else if (r.before.tax === 0) $("sum").textContent = "依你填的數字，不自提的應納稅額已經是 0，自提不會再少繳稅。";
+    else $("sum").textContent = "從 " + inp.startMonth + " 月開始自提 " + r.pct + "%，今年共自提 " + r.months + " 個月。綜所稅從 " + F.money(r.before.tax) + " 變成 " + F.money(r.after.tax) + "。";
+    $("k-month").textContent = F.money(r.monthly);
+    $("k-contrib").textContent = F.money(r.contrib);
+    $("k-ratio").textContent = r.contrib ? F.money(r.saved / r.contrib * 100) : "—";
+    $("k-full").textContent = F.money(r.full.saved);
+    var who = ["，本人薪資分開計稅", "，配偶薪資分開計稅"];
+    var rows = [
+      ["月提繳工資（分級表）", F.money(r.grade)],
+      ["每月自提 " + r.pct + "%", F.money(r.monthly)],
+      ["今年自提月數", r.months + " 個月"],
+      ["今年自提合計（從薪資所得扣除）", F.money(r.contrib)],
+      ["不自提：所得淨額", F.money(r.before.net)],
+      ["不自提：應納稅額（最高稅率 " + r.before.rate + "%" + (r.before.split !== null ? who[r.before.split] : "") + "）", F.money(r.before.tax)],
+      ["自提後：所得淨額", F.money(r.after.net)],
+      ["自提後：應納稅額（最高稅率 " + r.after.rate + "%" + (r.after.split !== null ? who[r.after.split] : "") + "）", F.money(r.after.tax)],
+      ["今年少繳的稅", F.money(r.saved)],
+      ["扣掉少繳的稅，今年實領實際少", F.money(r.netCost)]
+    ];
+    $("steps").innerHTML = rows.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td></tr>"; }).join("");
+  }
+  $("copy").addEventListener("click", function () {
+    if (!last) return; var r = last.r, i = last.inp;
+    var text = "我用 Sumpan 算盤的試算工具算勞退自提的節稅效果（115 年度）：月薪 " + F.num(i.wage) + " 元、全年薪資 " + F.num(i.salary) +
+      " 元，從 " + i.startMonth + " 月開始自提 " + r.pct + "%。月提繳工資 " + F.num(r.grade) + " 元，每月自提 " + F.num(r.monthly) + " 元，今年共 " +
+      F.num(r.contrib) + " 元。試算的綜所稅從 " + F.num(r.before.tax) + " 元變成 " + F.num(r.after.tax) + " 元，少繳 " + F.num(r.saved) +
+      " 元。\n請解釋這個計算過程，以及勞退自提在稅法上的規定。請不要提供投資買賣建議。";
+    F.copy(text, $("copy-msg"));
+  });
+  var s = F.store(KEY);
+  if (s) {
+    IDS.forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
+    var p = document.querySelector('input[name="pct"][value="' + s.pct + '"]'); if (p) p.checked = true;
+    var mm = document.querySelector('input[name="married"][value="' + (s.married ? 1 : 0) + '"]'); if (mm) mm.checked = true;
+    if (s.start) sel.value = s.start; salaryTouched = !!s.touched;
+  }
+  window.SumpanWizard({ change: run });
+  run();
+})();
