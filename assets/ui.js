@@ -25,11 +25,12 @@
   function run() {
     var married = f.married.value === "1";
     $("w2-row").hidden = !married;
-    var n = parse(f.n.value), n70 = parse(f.n70.value);
+    var n = parse(f.n.value), n70 = parse(f.n70.value), kids = parse(f.kids.value);
     $("heads-hint").hidden = !(married && n + n70 < 2);
-    var r = C.calc({ year: Number(f.year.value), married: married, n: n, n70: n70, w1: parse(f.w1.value),
+    var r = C.calc({ year: Number(f.year.value), married: married, n: n, n70: n70, kids: kids, w1: parse(f.w1.value),
       w2: parse(f.w2.value), interest: parse(f.interest.value), other: parse(f.other.value), div: parse(f.div.value) });
     var d = r.detail, div = parse(f.div.value);
+    $("kids-hint").hidden = !(kids > d.kidCap);
     if (div === 0) {
       $("verdict").textContent = "填入股利所得就能比較";
       $("verdict-sub").textContent = "沒有股利時，兩種方式的稅額一樣。";
