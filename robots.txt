@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://getsumpan.github.io/sitemap.xml
