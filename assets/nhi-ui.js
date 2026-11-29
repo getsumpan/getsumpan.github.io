@@ -1,0 +1,71 @@
+(function () {
+  "use strict";
+  var C = window.SumpanNHI, F = window.SumpanFmt, $ = function (id) { return document.getElementById(id); };
+  var KEY = "sumpan-nhi-v2", list = $("items");
+  var LABEL = { dividend: "股利", bonus: "公司獎金", parttime: "兼職薪資", pro: "執行業務／稿費", interest: "利息", rent: "租金" };
+  function radio(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ""; }
+  function addItem(t, amt, org) {
+    var li = document.createElement("li");
+    var opts = C.TYPES.map(function (k) { return '<option value="' + k + '"' + (k === t ? " selected" : "") + ">" + LABEL[k] + "</option>"; }).join("");
+    li.innerHTML = '<select aria-label="類別">' + opts + '</select><input type="text" inputmode="numeric" aria-label="金額" placeholder="金額" value="' +
+      (amt ? F.num(amt) : "") + '"><button type="button" class="del" aria-label="刪除這筆">×</button>' +
+      '<label class="org"><input type="checkbox"' + (org ? " checked" : "") + '> 付租金的是公司、機關或團體</label>';
+    list.appendChild(li); sync(li); return li;
+  }
+  function sync(li) { li.querySelector(".org").hidden = li.querySelector("select").value !== "rent"; }
+  list.addEventListener("change", function (e) { if (e.target.tagName === "SELECT") sync(e.target.closest("li")); });
+  list.addEventListener("click", function (e) { if (e.target.classList.contains("del")) { e.target.closest("li").remove(); run(); } });
+  $("adds").addEventListener("click", function (e) {
+    var t = e.target.dataset.t; if (!t) return;
+    addItem(t, 0, false).querySelector("input[type=text]").focus(); run();
+  });
+  var WORDS = [[/年終|獎金|紅利|三節|績效/, "bonus"], [/兼職|打工|鐘點/, "parttime"], [/執行業務|稿費|演講|講演|接案|9A|9B/i, "pro"],
+               [/股利|配息|股息|除息|54C/i, "dividend"], [/利息|定存|5A/i, "interest"], [/租金|房租/, "rent"]];
+  $("paste-go").addEventListener("click", function () {
+    var n = 0;
+    $("paste").value.split(/\n/).forEach(function (line) {
+      var m = line.replace(/，/g, ",").replace(/\d{2,4}\s*[\/\-.年]\s*\d{1,2}(\s*[\/\-.月]\s*\d{1,2}\s*日?)?/g, " ").match(/(\d[\d,]*)(\.\d+)?/g); if (!m) return;
+      var t = null; WORDS.forEach(function (w) { if (!t && w[0].test(line)) t = w[1]; }); if (!t) return;
+      var amt = F.parse(m[m.length - 1]); if (!amt) return;   // 取行內最後一個數字（代號、日期在前，金額在後）
+      addItem(t, amt, /公司|機關|團體|學校/.test(line)); n++;
+    });
+    $("paste-msg").textContent = n ? "加入 " + n + " 筆" : "沒有辨識到，請一行寫一筆，例如「股利 25000」";
+    if (n) $("paste").value = ""; run();
+  });
+  function read() {
+    return {
+      year: radio("year"), status: radio("status"), midlow: $("midlow").checked, insured: F.parse($("insured").value), priorBonus: F.parse($("prior").value),
+      items: [].map.call(list.children, function (li) {
+        return { type: li.querySelector("select").value, amount: F.parse(li.querySelector("input[type=text]").value), payerOrg: li.querySelector(".org input").checked };
+      })
+    };
+  }
+  var last = null;
+  function run() {
+    var inp = read(), r = C.calc(inp); last = { inp: inp, r: r };
+    F.store(KEY, inp);
+    $("total").textContent = F.money(r.total);
+    var hit = r.rows.filter(function (x) { return x.premium > 0; }).length;
+    $("sum").textContent = r.rows.length ? "列了 " + r.rows.length + " 筆，其中 " + hit + " 筆會被扣補充保費。" : "把今年的股利、獎金、兼職或租金加進清單。";
+    $("rows").innerHTML = r.rows.map(function (x) {
+      return "<tr><td>" + x.name + "<small>" + x.why.replace(/(\d{4,})/g, function (d) { return F.num(+d); }) + "</small></td><td class=n>" + F.num(x.amount) +
+        "</td><td class=n>" + F.num(x.premium) + "</td></tr>";
+    }).join("");
+  }
+  $("copy").addEventListener("click", function () {
+    if (!last) return;
+    var lines = last.r.rows.map(function (x, k) { return (k + 1) + ". " + x.name + " " + F.num(x.amount) + " 元 → 補充保費 " + F.num(x.premium) + " 元（" + x.why + "）"; });
+    var text = "我用 Sumpan 算盤的試算工具算了 " + last.r.year + " 年的二代健保補充保費（費率 2.11%），結果如下：\n" + lines.join("\n") +
+      "\n合計 " + F.num(last.r.total) + " 元。\n請解釋這個計算過程，以及每一筆適用的健保署規則。請不要提供投資買賣建議。";
+    F.copy(text, $("copy-msg"));
+  });
+  var saved = F.store(KEY);
+  if (saved && saved.items) {
+    $("midlow").checked = !!saved.midlow;
+    ["year", "status"].forEach(function (k) { var x = document.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]'); if (x) x.checked = true; });
+    $("insured").value = saved.insured ? F.num(saved.insured) : ""; $("prior").value = F.num(saved.priorBonus || 0);
+    saved.items.forEach(function (it) { addItem(it.type, it.amount, it.payerOrg); });
+  } else { addItem("dividend", 0, false); }
+  window.SumpanWizard({ skip: function (q) { var st = radio("status"); return (q === "bonus" && st !== "employee") || (q === "midlow" && (st === "low" || st === "none")); }, change: run });
+  run();
+})();
