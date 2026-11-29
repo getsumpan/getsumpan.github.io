@@ -41,6 +41,8 @@
 <label><input type="radio" name="married" value="1"><span>有</span></label></div></div>
 <div class="f"><label for="n">未滿 70 歲的人數<small>本人、配偶、受扶養親屬合計</small></label><input id="n" name="n" type="number" inputmode="numeric" min="0" step="1" value="1"></div>
 <div class="f"><label for="n70">70 歲以上的人數<small>限本人、配偶、直系尊親屬</small></label><input id="n70" name="n70" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+<div class="f"><label for="kids">其中未成年子女人數<small>未滿 18 歲、受你扶養的子女，要算在「未滿 70 歲的人數」裡；115 年度起每人免稅額 15.15 萬。年度中滿 18 歲者以財政部申報說明為準</small></label><input id="kids" name="kids" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+<p class="note" id="kids-hint" hidden>子女人數多於「未滿 70 歲的人數」扣掉本人、配偶後的人數，超過的部分不計。請確認子女已算在未滿 70 歲的人數裡。</p>
 <p class="note" id="heads-hint" hidden>有配偶時，兩欄人數合計至少要 2 人（本人加配偶）。</p>
 </fieldset>
 <fieldset>

@@ -1,12 +1,13 @@
 /* Sumpan 算盤：股利合併 vs 分離課稅試算（免費網頁版）
  * 與免費版試算表同範圍：免稅額、標準扣除額、薪資與儲蓄投資特別扣除額、
  * 基本生活費差額、夫妻薪資分開計稅。金額一律以整數元計算，四捨五入。
- * 稅制數字來源：/plan/tax-figures.md（財政部公告）。 */
+ * 稅制數字來源：/plan/tax-figures.md（財政部公告）。
+ * exKid：受扶養未成年子女免稅額（所得稅法第 17 條修正，2026/8/21 三讀通過，115 年度起加 5 成）。 */
 (function (root) {
   "use strict";
   var P = {
-    114: { ex: 97000, ex70: 145500, std: 131000, sal: 218000, br: [590000, 1330000, 2660000, 4980000] },
-    115: { ex: 101000, ex70: 151500, std: 136000, sal: 227000, br: [610000, 1380000, 2770000, 5190000] }
+    114: { ex: 97000, exKid: 97000, ex70: 145500, std: 131000, sal: 218000, br: [590000, 1330000, 2660000, 4980000] },
+    115: { ex: 101000, exKid: 151500, ex70: 151500, std: 136000, sal: 227000, br: [610000, 1380000, 2770000, 5190000] }
   };
   var RATES = [5, 12, 20, 30, 40];          // 百分比
   var SAV_CAP = 270000;                       // 儲蓄投資特別扣除額（每戶）
@@ -26,10 +27,12 @@
 
   function calc(inp) {
     var y = inp.year === 114 || inp.year === "114" ? 114 : 115, p = P[y];
-    var married = !!inp.married, n = num(inp.n), n70 = num(inp.n70);
+    var married = !!inp.married, n = num(inp.n), n70 = num(inp.n70), adults = married ? 2 : 1;
+    var kidCap = Math.max(0, n + Math.min(n70, adults) - adults);   // 未滿 70 歲人數扣掉未滿 70 歲的本人、配偶
+    var kids = Math.min(num(inp.kids), kidCap);
     var w = [num(inp.w1), married ? num(inp.w2) : 0];
     var it = num(inp.interest), oth = num(inp.other), div = num(inp.div);
-    var exAll = n * p.ex + n70 * p.ex70;
+    var exAll = n * p.ex + kids * (p.exKid - p.ex) + n70 * p.ex70;
     var gd = p.std * (married ? 2 : 1);
     var sav = Math.min(it, SAV_CAP);
     var wi = w.map(function (x) { return x - Math.min(x, p.sal); });
@@ -63,7 +66,7 @@
       detail: {
         combinedBase: a.tax, credit: credit, combinedNet: a.net, combinedRate: a.rate, combinedSplit: a.split,
         separateBase: b.tax, separateDivTax: sepTax, separateNet: b.net, separateRate: b.rate, separateSplit: b.split,
-        exemptions: exAll, standard: gd, salaryDed: w[0] - wi[0] + w[1] - wi[1], savings: sav, bltGap: bltGap
+        exemptions: exAll, standard: gd, salaryDed: w[0] - wi[0] + w[1] - wi[1], savings: sav, bltGap: bltGap, kidsCounted: kids, kidCap: kidCap
       }
     };
   }
