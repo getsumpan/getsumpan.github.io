@@ -38,7 +38,7 @@
 <main>
 <div class="wrap">
 <h1>分帳結算：貼上 LINE 對話，自動算誰該轉給誰</h1>
-<p class="lede">把群組裡「我付了晚餐 3200」這類訊息整段貼上，按一下就算出誰該轉給誰。不用註冊，資料不上傳。</p>
+<p class="lede">把群組裡「小明付了晚餐 3200」這類訊息整段貼上，勾選確認後就算出誰該轉給誰。不用註冊，資料不上傳。</p>
 <p class="inline"><button type="button" class="btn ghost" id="tpl-trip">看旅遊範例（含日幣）</button><button type="button" class="btn ghost" id="tpl-care">看家庭照顧分攤範例</button></p>
 
 <div class="calc">
@@ -47,9 +47,9 @@
 
 <section class="panel" aria-labelledby="h-paste">
 <h2 id="h-paste">貼上 LINE 對話或記帳文字</h2>
-<ul class="hint"><li>一行一筆，例如「小明付車資 800」「拉麵 4800 日幣 小美」</li><li>LINE 匯出的聊天紀錄可直接貼；讀到的帳會先列出來讓你勾選</li></ul>
+<ul class="hint"><li>一行一筆，例如「小明付車資 800」「小美付拉麵 4800 日幣」</li><li>LINE 匯出的聊天紀錄可直接貼；讀到的帳會先列出來讓你勾選</li></ul>
 <textarea id="paste" aria-label="貼上對話或記帳文字"></textarea>
-<p><button type="button" class="btn" id="parse">算出誰該轉給誰</button></p>
+<p><button type="button" class="btn" id="parse">讀取帳目</button></p>
 <div class="note" id="parse-msg" aria-live="polite"></div>
 </section>
 <section class="panel" aria-labelledby="h-items">

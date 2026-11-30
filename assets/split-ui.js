@@ -60,6 +60,7 @@
     st.members.forEach(function (m) { me.appendChild(new Option(m, m, false, m === st.me)); });
     $("mode-weight").checked = st.mode === "weight"; $("mode-equal").checked = st.mode !== "weight";
     $("weight-hint").hidden = st.mode !== "weight";
+    if (st.mode === "weight") $("mem-adv").open = true;   // 依比例分時讓人看得到比例
   }
   $("add-member").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -87,11 +88,11 @@
       var who = it.among ? it.among.join("、") + " 分" : "全部人分";
       var li = el("li", { className: cb.checked ? "" : "pending" }, [el("label", null, [cb,
         el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
-        el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? "「" + it.payer + "」不在成員名單，確定是人名再勾選。" : "") + "原文：" + it.text })])]);
+        el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? "會新增成員「" + it.payer + "」，不是人名請取消勾選。" : "") + "原文：" + it.text })])]);
       ul.appendChild(li);
     });
     box.appendChild(ul);
-    if (added.length) box.appendChild(el("p", { text: "會新加入成員：" + added.join("、") + "。名字打錯的話，取消勾選或加入後在上面移除。" }));
+    if (added.length) box.appendChild(el("p", { text: "會新加入成員：" + added.join("、") + "。名字打錯的話，取消勾選，或加入後在「進階」移除。" }));
     var go = el("button", { type: "button", className: "btn" });
     go.addEventListener("click", function () {
       var n = 0, rest = [];
@@ -129,7 +130,9 @@
       // 有「我」是誰看不出來的行：打開「進階」，讓人直接選「對話裡的我是誰」
       if (r.skipped.some(function (x) { return /「我」是誰/.test(x.reason); }) && $("mem-adv")) {
         $("mem-adv").open = true;
-        msg.appendChild(el("p", { text: "「對話裡的我是誰」在下方「進階」，選好後再按一次。" }));
+        var noOne = !st.members.length;
+        msg.appendChild(el("p", { text: noOne ? "先在下方「進階」加入你的名字，再選「對話裡的我是誰」，然後再按一次「讀取帳目」。" : "在下方「進階」選「對話裡的我是誰」，然後再按一次「讀取帳目」。" }));
+        (noOne ? $("new-member") : $("me")).focus({ preventScroll: false });
       }
     }
     if (!r.items.length && !r.skipped.length) msg.textContent = "沒有貼上文字。";
@@ -138,7 +141,7 @@
   /* ---- 帳目 ---- */
   function drawItems() {
     var body = $("items"); body.textContent = "";
-    if (!st.items.length) { body.appendChild(el("tr", null, [el("td", { colSpan: 5, className: "note", text: "還沒有帳目。上面貼文字，或按「＋新增一筆」。" })])); }
+    if (!st.items.length) { body.appendChild(el("tr", null, [el("td", { colSpan: 5, className: "note", text: "還沒有帳目。貼上對話按「讀取帳目」，或按「＋新增一筆」。" })])); }
     st.items.forEach(function (it, i) {
       var d = el("input", { type: "text", value: it.desc, maxLength: 30, "aria-label": "第 " + (i + 1) + " 筆說明" });
       d.addEventListener("input", function () { it.desc = d.value; save(); });
@@ -173,7 +176,7 @@
     });
   }
   $("add-item").addEventListener("click", function () {
-    if (!st.members.length) { $("new-member").focus(); $("member-msg").textContent = "先加入至少兩位成員。"; return; }
+    if (!st.members.length) { $("mem-adv").open = true; $("new-member").focus(); $("member-msg").textContent = "先加入至少兩位成員。"; return; }
     st.items.push({ desc: "", payer: st.me || st.members[0], amount: 0, currency: st.base, among: null }); all();
     var rows = $("items").querySelectorAll("tr"); var f = rows[rows.length - 1].querySelector("input"); if (f) f.focus();
   });
@@ -198,7 +201,8 @@
     last = r;
     $("total").textContent = money(r.totalBase);
     var sum = $("sum");
-    if (st.members.length < 2) sum.textContent = "先加入至少兩位成員。";
+    if (!st.items.length && st.members.length < 2) sum.textContent = "貼上對話，按「讀取帳目」，這裡就會算出誰該轉給誰。";
+    else if (st.members.length < 2) { sum.textContent = "先在「進階」加入至少兩位成員。"; $("mem-adv").open = true; }
     else if (!r.ok) sum.textContent = "還差匯率：" + r.missing.map(function (c) { return S.CUR_NAME[c]; }).join("、") + "。填好才算得出結果。";
     else if (!r.transfers.length) sum.textContent = st.items.length ? "大家剛好打平，不用轉帳。" : "加入帳目後，這裡會算出誰該轉給誰。";
     else sum.textContent = "共 " + st.items.length + " 筆，只要轉 " + r.transfers.length + " 次就能結清。";
