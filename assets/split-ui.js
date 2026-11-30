@@ -197,7 +197,7 @@
     var foreign = Object.keys(st.rates).filter(function (c) { return st.items.some(function (it) { return it.currency === c; }); });
     if (foreign.length) t.push("匯率：" + foreign.map(function (c) { return "1 " + S.CUR_NAME[c] + "＝" + st.rates[c] + " 台幣"; }).join("、"));
     t.push(""); t.push("明細："); st.items.forEach(function (it) { t.push("・" + (it.desc || "支出") + " " + money(it.amount, it.currency) + "（" + it.payer + " 付" + (it.among ? "，" + it.among.join("、") + " 分" : "") + "）"); });
-    t.push(""); t.push("用 Sumpan 算盤分帳結算算的 getsumpan.github.io/split/");
+    t.push(""); t.push("用 Sumpan 算盤分帳結算算的 https://getsumpan.github.io/split/");
     return t.join("\n");
   }
   $("copy").addEventListener("click", function () {

@@ -1,6 +1,6 @@
 /* Sumpan 算盤：二代健保補充保費一次算（保險對象個人部分，六類所得）
  * 規則來源：健保署「115年投保單位(雇主)及保險對象補充保險費資料簡表」、「二代健保補充保險費簡介」(115.01.05 版)。
- * 費率 2.11%（110/1/1 起）。單次給付上限 1,000 萬。兼職薪資下限：達當年基本工資（2026 年 29,500；2027 年最低工資 30,900）。
+ * 費率 2.11%（110/1/1 起）。單次給付上限 1,000 萬。兼職薪資下限：達當年最低工資（2026 年 29,500；2027 年 30,900，勞動部 2026-10-16 公告）。
  * 執行業務、股利、利息、租金下限：單次達 20,000。獎金：全年累計超過當月投保金額 4 倍的部分。
  * 金額一律整數元，保費四捨五入到元。 */
 (function (root) {
@@ -18,7 +18,7 @@
   /* inp: { year, status, midlow, insured, priorBonus, items:[{type, amount, payerOrg}] }
    * status（在哪裡投保）：employee（在公司、機關、學校投保的受僱者）| dependent（依附家人當眷屬）| union（職業工會，第 2 類）
    *   | farm（農漁會，第 3 類）| pro（專技人員以執行業務所得自行投保）| district（區公所，第 6 類）| low（第 5 類低收入戶）| none（沒有投保資格）
-   * midlow：中低收入戶、中低收入老人、領身心障礙生活補助等特定身分（四類所得門檻改為基本工資） */
+   * midlow：中低收入戶、中低收入老人、領身心障礙生活補助等特定身分（四類所得門檻改為最低工資） */
   function calc(inp) {
     var year = String(inp.year) === "2027" ? 2027 : 2026, mw = MIN_WAGE[year];
     var st = inp.status || "employee", midlow = !!inp.midlow, insured = n(inp.insured), four = insured * 4;
@@ -40,15 +40,15 @@
         }
       } else if (eff === "parttime") {
         if (st === "union") why = "以職業工會（第 2 類）投保，薪資所得免扣";
-        else if (amt >= mw) { base = Math.min(amt, CAP); why = "單次達基本工資 " + mw + " 元，全額計算"; }
-        else why = "單次未達基本工資 " + mw + " 元，不扣";
+        else if (amt >= mw) { base = Math.min(amt, CAP); why = "單次達最低工資 " + mw + " 元，全額計算"; }
+        else why = "單次未達最低工資 " + mw + " 元，不扣";
         if (type === "bonus") why = "你不是在發獎金的單位投保，這筆算兼職薪資；" + why;
       } else {
         var th = midlow ? mw : THRESH;
         if (eff === "pro" && (st === "pro" || st === "union")) why = st === "pro" ? "以執行業務所得投保，執行業務收入免扣" : "在職業工會以執行業務所得投保，執行業務收入免扣";
         else if (eff === "rent" && !it.payerOrg) why = "租客是個人，不是扣費義務人，不扣";
         else if (amt >= th) { base = Math.min(amt, CAP); why = "單次達 " + th + " 元" + (amt > CAP ? "，超過 1,000 萬的部分不計" : "，全額計算"); }
-        else why = "單次未達 " + th + " 元，不扣" + (midlow ? "（特定身分門檻為基本工資）" : "");
+        else why = "單次未達 " + th + " 元，不扣" + (midlow ? "（特定身分門檻為最低工資）" : "");
       }
       var p = prem(base); total += p;
       rows.push({ type: type, name: NAMES[type], amount: amt, base: base, premium: p, why: why });

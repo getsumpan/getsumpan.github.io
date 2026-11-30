@@ -67,7 +67,10 @@
     ["year", "status"].forEach(function (k) { var x = document.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]'); if (x) x.checked = true; });
     $("insured").value = saved.insured ? F.num(saved.insured) : ""; $("prior").value = F.num(saved.priorBonus || 0);
     saved.items.forEach(function (it) { addItem(it.type, it.amount, it.payerOrg); });
-  } else { addItem("dividend", 0, false); }
+  } else {
+    addItem("dividend", 0, false);
+    if (new Date().getFullYear() >= 2027) { var y27 = document.querySelector('input[name="year"][value="2027"]'); if (y27) y27.checked = true; }   // 跨年後預設 2027
+  }
   window.SumpanWizard({ skip: function (q) { var st = radio("status"); return (q === "bonus" && st !== "employee") || (q === "midlow" && (st === "low" || st === "none")); }, change: run });
   run();
   $("clear").addEventListener("click", function () {
