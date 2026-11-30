@@ -232,8 +232,21 @@ nav.main a{min-height:44px}
 .stepper input:focus{box-shadow:none!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  :root{--card:#FFFDF8;--glass:#F3EDE2}
- @media (prefers-color-scheme:dark){:root{--card:#211E19;--glass:#2A2620}}}
+ @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#211E19;--glass:#2A2620}}}
 @media (prefers-reduced-transparency:reduce){
  :root{--card:#FFFDF8;--glass:#F3EDE2}
- @media (prefers-color-scheme:dark){:root{--card:#211E19;--glass:#2A2620}}}
+ @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#211E19;--glass:#2A2620}}}
 @media print{h1,.verdict,.big{color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor}}
+
+/* v9：定案審查修正 */
+.result,[id^="r-"],h2[id]{scroll-margin-top:132px}
+@media (min-width:761px){.result,[id^="r-"],h2[id]{scroll-margin-top:84px}}
+@media (max-width:560px){.f:has(.seg),.f:has(select){grid-template-columns:1fr}}
+.seg{grid-auto-columns:minmax(0,1fr)} .seg label{min-width:0;text-align:center;line-height:1.25;padding:4px 6px}
+.f input::placeholder{color:var(--muted);opacity:1}
+nav.main a{color:var(--ink)} nav.main a[aria-current]{color:var(--jade)}
+header.site{background:color-mix(in srgb,var(--paper) 88%,transparent)}
+@media (max-width:760px){nav.main{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+a.mark{min-height:44px;display:inline-flex;align-items:center}
+.f input[aria-invalid="true"]{box-shadow:0 0 0 2px var(--warn)}
+@media print{header.site,nav.main,.range,.stepper button,.thumb{display:none!important} body{background:#fff!important;color:#000!important} .f input{background:none!important}}
