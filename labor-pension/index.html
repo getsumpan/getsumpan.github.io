@@ -43,6 +43,7 @@
 <p class="hint">本薪＋固定津貼與經常性加班費，不含年終。薪資單或勞保局 e 化服務有「月提繳工資」的話，填那個最準。</p>
 <div class="f"><label for="wage">月薪</label><input id="wage" data-range="150000,1000" type="text" inputmode="numeric" value="50,000"></div>
 <div class="f"><label for="salary">全年薪資收入<small>含年終、獎金、加班費，填自提前的金額（扣繳憑單已扣自提，要加回）；預設 13 個月，可改</small></label><input id="salary" data-range="3000000,10000" type="text" inputmode="numeric" value="650,000"></div>
+<p class="note" id="salary-hint" hidden>全年薪資好像比月薪 × 12 還少，請確認有沒有少填（年中才到職可以不管）。</p>
 </section>
 
 <section class="q" data-q="plan">
@@ -60,6 +61,7 @@
 <p class="note" id="y-note" hidden>2027 年：月提繳分級表用 2027/1/1 新版；116 年度免稅額與級距財政部還沒公告，暫用 115 年度數字。</p>
 <div class="f"><label for="start" id="start-l">從 2026 年幾月開始</label><select id="start"></select></div>
 <div class="f"><label for="prior">當年已經自提的金額<small>之前已有自提才填，沒有填 0</small></label><input id="prior" type="text" inputmode="numeric" value="0"></div>
+<p class="note" id="prior-hint" hidden>自提一年最多 108,000 元（月提繳工資上限 150,000 × 6% × 12），超過的部分不算。</p>
 </section>
 
 <section class="q" data-q="family">
@@ -135,6 +137,7 @@
 <p><a href="../faq/">常見問題</a>｜<a href="../refund/">退款政策</a></p>
 <p>© 2026 Sumpan 算盤</p>
 </div></footer>
+<script src="../assets/num.js"></script>
 <script src="../assets/wizard.js"></script>
 <script src="../assets/pension.js"></script>
 <script src="../assets/pension-ui.js"></script>

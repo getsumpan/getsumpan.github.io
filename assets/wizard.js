@@ -29,7 +29,7 @@ window.SumpanWizard = function (opt) {
   return { refresh: show };
 };
 window.SumpanFmt = {
-  parse: function (s) { s = String(s).replace(/[,，\s元]/g, ""); var v = Number(s); return isFinite(v) && v > 0 ? v : 0; },
+  parse: function (s) { return window.SumpanNum.parse(s); },
   money: function (n) { return "NT$" + Math.round(n).toLocaleString("zh-TW"); },
   num: function (n) { return Math.round(n).toLocaleString("zh-TW"); },
   store: function (key, val) {

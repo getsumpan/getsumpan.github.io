@@ -234,14 +234,17 @@
     var hc = headCount(noParen);
     if (hc && hc !== (among ? among.length : known.length)) return fail("寫「" + hc + " 人」，但對應到 " + (among ? among.length : known.length) + " 位成員，請確認名單或手動調整");
     // 說明：去掉付款片語、金額、幣別、括號、日期、分攤片語
-    var desc = noParen;
-    if (pm) desc = desc.slice(0, Math.max(0, verbAt - 12)).replace(/.*$/, "") + desc.slice(verbAt + pm[0].length);
+    function cleanDesc(desc) {
     desc = desc.replace(/分\s*\d+\s*期/g, " ").replace(DATE_RE, " ").replace(PHONE_RE, " ")
       .replace(/\d[\d,]*(\.\d+)?(\s*(萬|千|百)\s*\d*)*(\s*[kK](?![a-zA-Z]))?(\s*[^\s\d]{0,4}?\s*x\s*\d{1,2})?/gi, " ");
     CUR.forEach(function (c) { desc = desc.replace(new RegExp(c[1].source, "gi"), " "); });
     desc = desc.replace(/(只有|只算).*$/, " ").replace(/[^\s]*\s*(平?分|一起分|均分)\s*$/, " ").replace(new RegExp("(" + EXCL_PRE + ")\\s*\\S*|\\S*\\s*(" + EXCL_POST + ")", "g"), " ");
     desc = stripNames(desc, known).replace(/[元塊$]|大家|全部人|所有人|每個人|一起|共\s*\S*人/g, " ").replace(/^\s*(我|了|的)\s*/, "")
       .replace(/[\s:,。.!！~～]+/g, " ").trim();
+    return desc; }
+    var desc = cleanDesc(pm ? noParen.slice(verbAt + pm[0].length) : noParen);
+    // 付款動詞後面沒有品名（「晚餐我先付 2,400」「油錢 1800 我付的」）→ 改用動詞前面的名詞
+    if (!desc && pm) desc = cleanDesc(noParen.slice(0, verbAt)).replace(/\s*(我|先|也|有|已經?|剛剛?|幫忙?|幫大家|這邊|那邊)+\s*$/, "").replace(/^\s*(我|了|的)\s*/, "").trim();
     if (!desc) desc = "支出";
     if (desc.length > 30) desc = desc.slice(0, 30);
     if (among) among = among.slice();

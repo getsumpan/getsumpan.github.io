@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/guard.js"></script>
-<title>Sumpan 算盤｜理財試算室</title>
-<meta name="description" content="自己算得出來的理財決定。股利合併或分離課稅、報稅與退休的試算工具，公式全部公開。">
+<title>Sumpan 算盤｜生活試算工具</title>
+<meta name="description" content="填幾個數字，看懂你的選擇差多少錢。報稅、股利、補充保費、勞退、分帳、長照補助的免費試算，資料不上傳。">
 <link rel="canonical" href="https://getsumpan.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sumpan 算盤">
-<meta property="og:title" content="Sumpan 算盤｜理財試算室">
-<meta property="og:description" content="自己算得出來的理財決定。股利合併或分離課稅、報稅與退休的試算工具，公式全部公開。">
+<meta property="og:title" content="Sumpan 算盤｜生活試算工具">
+<meta property="og:description" content="填幾個數字，看懂你的選擇差多少錢。報稅、股利、補充保費、勞退、分帳、長照補助的免費試算，資料不上傳。">
 <meta property="og:url" content="https://getsumpan.github.io/">
 <meta property="og:locale" content="zh_TW">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -36,10 +36,10 @@
 <div class="wrap">
 <section class="hero">
 <div>
-<h1>自己算得出來的<br>理財決定</h1>
-<p class="lede">股利怎麼報比較省？今年報稅要繳多少？填入自己的數字就能算。數字依財政部公告，每一步都看得到。</p>
+<h1>填幾個數字，<br>看懂差多少錢</h1>
+<p class="lede">報稅、補充保費、勞退、分帳、長照補助，免費線上試算。數字照官方公告，算法每一步都看得到，資料不上傳。</p>
 <div class="actions">
-<a class="btn" href="dividend-tax/">免費試算股利怎麼報</a>
+<a class="btn" href="#tools">看全部工具</a>
 <a class="btn ghost" href="faq/">先看常見問題</a>
 </div>
 </div>
@@ -61,7 +61,7 @@
 </figure>
 </section>
 
-<h2>現在可以用的工具</h2>
+<h2 id="tools">免費線上工具</h2>
 <ul class="tools">
 <li><h3><a href="dividend-tax/">股利合併 vs 分離課稅試算</a></h3><span class="tag">網頁版，免費</span>
 <p>填薪資、利息、股利，比較兩種報稅方式的稅額。手機也能用。</p></li>
@@ -73,6 +73,10 @@
 <p>貼上 LINE 付款訊息，自動拆帳、換算外幣，算出誰該轉給誰。</p></li>
 <li><h3><a href="long-term-care/">長照補助試算</a></h3><span class="tag">網頁版，免費</span>
 <p>選長照等級、身分和縣市，算出四包錢額度與每月自付多少。</p></li>
+</ul>
+
+<h2>試算表商品（Excel／Google 試算表）</h2>
+<ul class="tools">
 <li><h3><a href="https://frostbite765.gumroad.com/l/dividend-tax-tw-free">存股族股利節稅試算器（免費精簡版）</a></h3><span class="tag">Excel／Google 試算表，免費</span>
 <p>與網頁版相同的計算，公式全公開，可自己改參數。</p></li>
 <li><h3><a href="https://frostbite765.gumroad.com/l/dividend-tax-tw">存股族股利節稅試算器（完整版）</a></h3><span class="tag">NT$290</span>
@@ -92,10 +96,11 @@
 </main>
 <footer class="site"><div class="wrap">
 <p>Sumpan 算盤提供的是試算工具，作者不是會計師或記帳士，不提供個人報稅諮詢，也不推薦任何股票或基金。結果僅供參考，不構成稅務或投資建議；實際稅額以財政部電子申報系統計算結果為準。</p>
-<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-11-29</p>
+<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-11-30</p>
 <p><a href="faq/">常見問題</a>｜<a href="refund/">退款政策</a></p>
 <p>© 2026 Sumpan 算盤</p>
 </div></footer>
+<script src="assets/num.js"></script>
 
 <script src="assets/ios.js"></script>
 </body>
