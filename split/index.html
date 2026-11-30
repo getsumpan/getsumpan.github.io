@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../assets/guard.js"></script>
+<title>分帳結算：貼上 LINE 對話自動算誰該轉給誰（免下載、免註冊）｜Sumpan 算盤</title>
+<meta name="description" content="免費線上分帳計算機：把 LINE 群組的付款訊息整段貼上，自動拆成帳目，日幣韓元等外幣換算，平分或依比例分攤，算出誰該轉給誰，一鍵複製結算文字或下載結算圖。不限筆數，資料不上傳。">
+<link rel="canonical" href="https://getsumpan.github.io/split/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sumpan 算盤">
+<meta property="og:title" content="分帳結算：貼上 LINE 對話自動算誰該轉給誰（免下載、免註冊）｜Sumpan 算盤">
+<meta property="og:description" content="免費線上分帳計算機：把 LINE 群組的付款訊息整段貼上，自動拆成帳目，日幣韓元等外幣換算，平分或依比例分攤，算出誰該轉給誰，一鍵複製結算文字或下載結算圖。不限筆數，資料不上傳。">
+<meta property="og:url" content="https://getsumpan.github.io/split/">
+<meta property="og:locale" content="zh_TW">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"分帳結算","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0af7157a9fa9472f82d9f82ff28b09f7"}'></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="mark" href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="3" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="11" x2="28" y2="11" stroke="currentColor" stroke-width="2"/><g fill="#8C3B2E"><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="21" cy="7" r="2.6"/><circle cx="9" cy="19" r="2.6"/><circle cx="21" cy="23" r="2.6"/></g><g stroke="currentColor" stroke-width="1.2"><line x1="9" y1="3" x2="9" y2="27" opacity=".5"/><line x1="15" y1="3" x2="15" y2="27" opacity=".5"/><line x1="21" y1="3" x2="21" y2="27" opacity=".5"/></g></svg><span>Sumpan 算盤</span></a>
+<nav class="main" aria-label="主選單"><a href="../dividend-tax/">股利試算</a><a href="../nhi-premium/">補充保費</a><a href="../labor-pension/">勞退自提</a><a href="../split/" aria-current="page">分帳結算</a><a href="../long-term-care/">長照補助</a><a href="../faq/">常見問題</a><a href="../refund/">退款政策</a></nav>
+</div></header>
+<main>
+<div class="wrap">
+<h1>分帳結算：貼上 LINE 對話，自動算誰該轉給誰</h1>
+<p class="lede">出去玩、聚餐、兄弟姊妹分攤爸媽的照顧費，把群組裡「我付了晚餐 3200」這種訊息整段貼進來，自動拆成帳目，算出誰該轉給誰（n 個人最多轉 n−1 次）。不用下載 App、不用註冊、不限筆數，資料只在你的瀏覽器裡。</p>
+<p class="inline"><button type="button" class="btn ghost" id="tpl-trip">看旅遊範例（含日幣）</button><button type="button" class="btn ghost" id="tpl-care">看家庭照顧分攤範例</button></p>
+
+<div class="calc">
+<div>
+<section class="panel" aria-labelledby="h-mem">
+<h2 id="h-mem">1. 有誰一起分？</h2>
+<p class="hint">一次可以打好幾個名字，用空白或頓號分開。貼上的對話裡出現新名字也會自動加進來。</p>
+<form class="inline" id="add-member"><input id="new-member" type="text" maxlength="60" placeholder="例如 小明 小美 阿華" aria-label="成員名字"><button class="btn" type="submit">加入</button></form>
+<p class="note" id="member-msg" aria-live="polite"></p>
+<ul class="chips" id="members"></ul>
+<div class="inline"><label for="me">對話裡的「我」是誰</label><select id="me"></select></div>
+<div class="seg" role="radiogroup" aria-label="分攤方式" id="mode-seg">
+<label><input type="radio" name="mode" id="mode-equal" value="equal" checked><span>每筆平分</span></label>
+<label><input type="radio" name="mode" id="mode-weight" value="weight"><span>依比例分（例如 4:3:3）</span></label></div>
+<p class="note" id="weight-hint" hidden>在每個名字旁邊填比例。兄弟姊妹分攤照顧費時，可以依收入或事先講好的比例。</p>
+</section>
+
+<section class="panel" aria-labelledby="h-paste">
+<h2 id="h-paste">2. 貼上對話或記帳文字</h2>
+<p class="hint">一行一筆。看得懂的寫法：「小明付車資 800」「我付了晚餐 3200」「拉麵 4800 日幣 小美」「門票 1500 (小明、阿華)」「燒肉 15000円 小明跟小美分」。LINE 匯出的聊天紀錄也可以直接貼，會用發話的人當付款人。「還你 500」「我請客」這類會略過。</p>
+<textarea id="paste" aria-label="貼上對話或記帳文字"></textarea>
+<p><button type="button" class="btn" id="parse">自動拆成帳目</button></p>
+<div class="note" id="parse-msg" aria-live="polite"></div>
+</section>
+
+<section class="panel" aria-labelledby="h-items">
+<h2 id="h-items">3. 檢查帳目</h2>
+<p class="hint">每一筆都可以改。點「全部人」可以改成只有部分的人分這筆。</p>
+<table class="ledger"><tbody id="items"></tbody></table>
+<p><button type="button" class="btn ghost" id="add-item">＋新增一筆</button></p>
+</section>
+
+<section class="panel" id="rates-sec" aria-labelledby="h-rate" hidden>
+<h2 id="h-rate">4. 外幣匯率</h2>
+<p class="hint">填你們刷卡或換匯的實際匯率，大家看到的數字才會一致。這個頁面不連網抓匯率。</p>
+<div id="rates"></div>
+</section>
+</div>
+
+<section class="result" aria-label="結算結果">
+<div aria-live="polite"><p class="note">總共花了</p>
+<p class="big" id="total">NT$0</p>
+<p class="verdict-sub" id="sum"></p></div>
+<ol class="transfers" id="transfers"></ol>
+<table class="list"><thead><tr><th>誰</th><th class="n">付了</th><th class="n">應分攤</th><th class="n">差額</th></tr></thead><tbody id="per"></tbody></table>
+<div class="ai"><b>傳回群組</b>
+<div class="row"><button type="button" id="copy">複製結算文字</button><button type="button" id="img">下載結算圖</button></div>
+<span class="note" id="copy-msg" aria-live="polite"></span>
+<textarea id="share-text" hidden readonly aria-label="結算文字"></textarea></div>
+<div class="ai"><div class="row"><button type="button" id="next-month">記下一期（保留成員）</button><button type="button" id="clear">清除這台裝置的資料</button></div></div>
+<div class="warnbox">金額以「分」計算；轉帳金額四捨五入到元，所以可能差 1 元。資料只存在這台裝置的瀏覽器（localStorage），不會上傳，也不會放進網址；換手機或清除瀏覽資料就不見了，記得把結果傳到群組。</div>
+</section>
+</div>
+
+<section class="narrow prose">
+<h2>怎麼算的</h2>
+<ul>
+<li>每一筆換成台幣，依「平分」或「比例」算出每個人應分攤多少；只勾部分的人時，只在這幾個人之間分。</li>
+<li>每個人的差額＝自己付的 − 應分攤的。正的是應收，負的是應付。</li>
+<li>轉帳方式：每次讓欠最多的人轉給應收最多的人，n 個人最多只要轉 n−1 次。</li>
+<li>除不盡的零頭（例如 100 元三個人分），多出的 1 分錢依名單順序分配，總數一定對得起來。</li>
+</ul>
+<h2>跟其他分帳工具差在哪</h2>
+<ul>
+<li><b>貼上就拆帳</b>：不用一筆一筆點選誰付、多少、誰要分，把群組訊息整段貼上就好；看不懂或不確定的行（例如一行有兩個金額、像是還款）不會亂猜，會告訴你是哪一行、為什麼。</li>
+<li><b>不用安裝、不用註冊、不限筆數</b>：有些 App 免費版每天只能記幾筆，或要每個人都下載註冊。</li>
+<li><b>不把帳本放到網路上</b>：分享的是結算文字或圖片，不是一個任何人拿到就能看、而且收不回來的帳本連結。</li>
+<li><b>家庭照顧分攤</b>：外籍看護薪資、長照自付額、醫藥費，可以依兄弟姊妹講好的比例分，每月按「記下一期」重來。</li>
+</ul>
+<h2>常見問題</h2>
+<dl class="faq">
+<dt>多人一起編輯同一本帳可以嗎？</dt><dd>這一版不行，這是刻意的：資料不上傳。可以由一個人當記帳的，大家把付款訊息丟在群組，最後整段貼進來。</dd>
+<dt>有人請客怎麼辦？</dt><dd>請客的那筆不用記。如果要記，可以新增一筆，在「全部人」只勾付錢的那個人。</dd>
+<dt>可以算長照自付額嗎？</dt><dd>這個頁面只負責分攤。每月長照服務自付多少，要看長照需要等級和身分，以照顧管理專員核定的照顧計畫為準。</dd>
+</dl>
+</section>
+
+</main>
+<footer class="site"><div class="wrap">
+<p>Sumpan 算盤提供的是試算工具，作者不是會計師或記帳士，不提供個人報稅諮詢，也不推薦任何股票或基金。結果僅供參考，不構成稅務或投資建議；實際稅額以財政部電子申報系統計算結果為準。</p>
+<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　稅制數字最後查核：2026-11-29</p>
+<p>© 2026 Sumpan 算盤</p>
+</div></footer>
+<script src="../assets/split.js"></script>
+<script src="../assets/split-ui.js"></script>
+</body>
+</html>
