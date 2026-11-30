@@ -53,11 +53,14 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { msg.textContent = "已複製，可以貼到家人群組。"; }, fb); else fb();
   });
   var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
-  if (saved) { ["level", "cls"].forEach(function (k) { if (saved[k]) $(k).value = saved[k]; }); if (saved.county && L.COUNTIES.indexOf(saved.county) >= 0) cty.value = saved.county; if (saved.foreign) $("foreign").value = saved.foreign; if (saved.aids) $("aids").value = saved.aids; }
+  if (saved && typeof saved === "object") { ["level", "cls"].forEach(function (k) { if (saved[k]) $(k).value = saved[k]; }); if (saved.county && L.COUNTIES.indexOf(saved.county) >= 0) cty.value = saved.county; if (saved.foreign) $("foreign").value = saved.foreign; if (saved.aids) $("aids").value = saved.aids; }
   towns(); if (saved && saved.town) town.value = saved.town;
   $("clear").addEventListener("click", function () {
+    $("level").value = "4"; $("cls").value = "3"; cty.value = "臺北市"; $("foreign").value = "0"; $("aids").value = "g1";
+    ["care-use", "trans-use", "resp-use", "aids-use"].forEach(function (id) { $(id).value = ""; });
+    towns(); run();
     try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ }
-    $("copy-msg").textContent = "已清除這台裝置上的長照試算選項。下次打開會回到預設值。";
+    $("copy-msg").textContent = "已清除這台裝置上的長照試算選項，表單已回到預設值。";
   });
   cty.addEventListener("change", function () { towns(); run(); });
   $("f").addEventListener("input", run); $("f").addEventListener("change", run);

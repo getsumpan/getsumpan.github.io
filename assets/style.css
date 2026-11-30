@@ -153,3 +153,6 @@ ol.transfers li{display:flex;gap:6px;align-items:baseline;padding:10px 0;border-
 ol.transfers .n{margin-left:auto;font-weight:700;color:var(--jade)}
 #share-text{width:100%;min-height:160px;font:inherit;font-size:14px}
 #mode-seg{margin-top:12px}
+.lede-list{color:var(--muted);font-size:17px;margin:-4px 0 16px;padding-left:1.2em}
+ul.hint{padding-left:1.2em}
+ul.warnbox{padding-left:30px}
