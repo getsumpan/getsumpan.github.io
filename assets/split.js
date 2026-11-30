@@ -24,7 +24,7 @@
   var NEG_END = /(沒|不用|還沒|忘了|應該|該|要|會|想|可以|誰|得|需要|記得)$/;
   var PRONOUN = /你|妳|他|她|誰|自己|店家|老闆|對方|大家|有人|某人/;
   // 名字後面的副詞（「我也付了」「小明已經付了」）；只有副詞沒有人 → 看不出誰付
-  var ADV_END = /(也|剛剛|剛才|剛|已經|已|有|昨天|昨晚|前天|今天|另外|先|只|都|又|就|總共|一共|一起|全部|現金|用現金|直接)+$/;
+  var ADV_END = /(後來|這邊|這裡|那邊|早上|中午|晚上|上次|那天|這次|順便|一次|其實|刷卡|用卡|也|剛剛|剛才|剛|已經|已|有|昨天|昨晚|前天|今天|另外|先|只|都|又|就|總共|一共|一起|全部|現金|用現金|直接)+$/;
   var FUTURE = /明天|後天|到時候?|等等|等一下|待會|晚點|之後|下次|現場|再|還要|會|要/;
   // 沒有付款動詞時，這些字代表不是一筆新支出（總數、轉帳回報、退款、代號等）
   var NOVERB_SKIP = /總共|合計|小計|共計|一共|總計|總額|轉了|轉好|轉過|已轉|我轉|等等轉|匯了|已匯|匯好|匯過|退款|退費|退了|^\s*(剩|收)|代號|車牌|密碼|驗證碼|月台|第\s*\d|帳號|編號|電話\s*\d|^\s*(好+[喔啊的耶唷呀]*|哈+|嗯+|讚|對|ok)(\s|\d|$)|\+\s*1(\s|$)/i;
@@ -195,7 +195,8 @@
       else {
         // 未來式只看名字（或「我」）到動詞之間的字，品項裡的「演唱會」「現場票」不算
         var h0 = namesIn(pre, known), lastN = h0.length ? h0[h0.length - 1] : (/我(?!們)/.test(pre) ? "我" : ""), futText = lastN ? pre.slice(pre.lastIndexOf(lastN) + lastN.length) : pre;
-        if (NEG_END.test(pre) || FUTURE.test(futText)) return fail("看起來還沒付或是在討論，略過");
+        if (NEG_END.test(pre) || FUTURE.test(futText) || /(^|[^後回])來$/.test(futText)) return fail("看起來還沒付或是在討論，略過");
+        if (/不是|以為|是不是|好像|可能/.test(pre)) return fail("看起來不確定是誰付的，略過");
         var preRaw = pre;
         pre = pre.replace(ADV_END, "").trim();
         if (preRaw && !pre) return fail("看不出是誰付的，請寫名字，例如「小明付」");
@@ -203,9 +204,9 @@
         if (hit.length + (/(^|[^們])我/.test(stripNames(pre, known)) ? 1 : 0) > 1 || hit.length && /[跟和與及、+]/.test(stripNames(pre, known))) return fail("好像是兩個人一起付的，請拆成兩行，各寫各付多少");
         if (PRONOUN.test(stripNames(pre, known))) return fail("看不出是誰付的，請寫名字，例如「小明付」");
         if (hit.length === 1 && pre.slice(-hit[0].length) === hit[0]) payer = hit[0];
-        else if (!hit.length && (/(^|[^們])我(?!們)/.test(pre) || /^我們$/.test(pre))) { if (!meName) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」"); payer = meName; }   // 「我這邊付了」「我後來付了」
+        else if (!hit.length && (/(^|[^們])我(?!們)/.test(pre) || /^我們$/.test(pre))) { if (!meName) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」"); payer = meName; if (!/(^|[^們])我$/.test(pre)) presumed = true; }   // 「我這邊付了」確定；「我媽付了」先當我付但預設不勾
         else if (!hit.length && pre && speaker) { payer = speaker; presumed = true; }   // 「小美: 晚餐付了 3200」→ 推定發話者，預設不勾
-        else if (!hit.length && /^[^\s\d,.:()、\/$]{1,6}$/.test(pre) && verbAt === noParen.search(/\S/) + pre.length) payer = pre;   // 行首新名字＋付（預覽預設不勾）
+        else if (!hit.length && /^[^\s\d,.:()、\/$]{2,6}$/.test(pre) && !/^(後來|最後|線上|網路|公費|訂金|預先|現場|剛好|結果|然後|所以)$/.test(pre) && verbAt === noParen.search(/\S/) + pre.length) payer = pre;   // 行首新名字＋付（預覽預設不勾）
         else if (!pre && meName) payer = meName;
         else return fail("看不出是誰付的，請寫成「小明付 …」");
       }
