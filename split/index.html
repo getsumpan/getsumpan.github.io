@@ -7,12 +7,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../assets/guard.js"></script>
 <title>分帳結算：貼上 LINE 對話自動算誰該轉給誰（免下載、免註冊）｜Sumpan 算盤</title>
-<meta name="description" content="免費線上分帳計算機：把 LINE 群組的付款訊息整段貼上，自動拆成帳目，日幣韓元等外幣換算，平分或依比例分攤，算出誰該轉給誰，一鍵複製結算文字或下載結算圖。不限筆數，資料不上傳。">
+<meta name="description" content="免費線上分帳計算機：把 LINE 群組的付款訊息整段貼上，自動拆成帳目，日幣韓元等外幣換算，平分或依比例分攤，算出誰該轉給誰，一鍵複製結算文字或下載結算圖。不限筆數，資料只存在你的瀏覽器。">
 <link rel="canonical" href="https://getsumpan.github.io/split/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sumpan 算盤">
 <meta property="og:title" content="分帳結算：貼上 LINE 對話自動算誰該轉給誰（免下載、免註冊）｜Sumpan 算盤">
-<meta property="og:description" content="免費線上分帳計算機：把 LINE 群組的付款訊息整段貼上，自動拆成帳目，日幣韓元等外幣換算，平分或依比例分攤，算出誰該轉給誰，一鍵複製結算文字或下載結算圖。不限筆數，資料不上傳。">
+<meta property="og:description" content="免費線上分帳計算機：把 LINE 群組的付款訊息整段貼上，自動拆成帳目，日幣韓元等外幣換算，平分或依比例分攤，算出誰該轉給誰，一鍵複製結算文字或下載結算圖。不限筆數，資料只存在你的瀏覽器。">
 <meta property="og:url" content="https://getsumpan.github.io/split/">
 <meta property="og:locale" content="zh_TW">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <div class="wrap">
 <h1>分帳結算：貼上 LINE 對話，自動算誰該轉給誰</h1>
 <p class="lede">把群組裡「我付了晚餐 3200」這類訊息整段貼上，馬上算出誰該轉給誰。</p>
-<ul class="lede-list"><li>旅遊、聚餐、兄弟姊妹分攤照顧費都能用</li><li>不用下載、不用註冊、不限筆數</li><li>資料只存在你的瀏覽器，不會上傳</li></ul>
+<ul class="lede-list"><li>旅遊、聚餐、兄弟姊妹分攤照顧費都能用</li><li>不用下載、不用註冊、不限筆數</li><li>資料只存在你的瀏覽器，除非你按「傳到 LINE」，否則不會傳出去</li></ul>
 <p class="inline"><button type="button" class="btn ghost" id="tpl-trip">看旅遊範例（含日幣）</button><button type="button" class="btn ghost" id="tpl-care">看家庭照顧分攤範例</button></p>
 
 <div class="calc">
@@ -55,8 +55,9 @@
 <ul class="hint"><li>一行寫一筆，例如「小明付車資 800」「我付了晚餐 3200」</li>
 <li>外幣：「拉麵 4800 日幣 小美」</li>
 <li>只有部分人分：「門票 1500 (小明、阿華)」「燒肉 15000 円 阿華沒吃」</li>
-<li>LINE 匯出的聊天紀錄可直接貼，發話的人就是付款人</li>
-<li>看不確定的行不會加入，會列出原因，例如一行兩個金額、還款、每人金額</li></ul>
+<li>LINE 匯出的聊天紀錄可直接貼；句子沒寫誰付時，發話的人算付款人</li>
+<li>讀到的帳目會先列出來，你勾選確認後才加入</li>
+<li>不確定的行不會加入，會列出原因，例如一行兩個金額、還款、每人金額</li></ul>
 <textarea id="paste" aria-label="貼上對話或記帳文字"></textarea>
 <p><button type="button" class="btn" id="parse">自動拆成帳目</button></p>
 <div class="note" id="parse-msg" aria-live="polite"></div>
@@ -88,7 +89,7 @@
 <textarea id="share-text" hidden readonly aria-label="結算文字"></textarea></div>
 <div class="ai"><div class="row"><button type="button" id="next-month">記下一期（保留成員）</button><button type="button" id="clear">清除這台裝置的資料</button></div></div>
 <ul class="warnbox"><li>轉帳金額四捨五入到元，可能差 1 元。</li>
-<li>資料只存在這台裝置的瀏覽器，不會上傳。換手機或清除瀏覽資料就會消失，記得把結果傳到群組。</li>
+<li>資料只存在這台裝置的瀏覽器，除非你按「傳到 LINE」，否則不會傳出去。換手機或清除瀏覽資料就會消失，記得把結果傳到群組。</li>
 <li>按「傳到 LINE」時，結算文字會交給 LINE 開啟分享畫面。</li></ul>
 </section>
 </div>
@@ -100,14 +101,14 @@
 <li>只勾部分的人時，只在這些人之間分。</li>
 <li>差額＝自己付的 − 應分攤的。正數應收，負數應付。</li>
 <li>每次讓欠最多的人轉給應收最多的人，n 個人最多轉 n−1 次。</li>
-<li>除不盡的零頭（例如 100 元三人分）依名單順序分配，總數一定對。</li>
+<li>除不盡的零頭（例如 100 元三人分）依名單順序分配，總數不會多也不會少。</li>
 </ul>
 <h2>跟其他分帳工具差在哪</h2>
 <ul>
 <li><b>貼上就拆帳</b>：不用一筆一筆點選誰付、多少、誰分。</li>
-<li><b>不亂猜</b>：看不確定的行不加入，並說明原因。</li>
-<li><b>免安裝、免註冊、不限筆數</b>：有些 App 免費版每天只能記幾筆。</li>
-<li><b>帳本不放上網</b>：只分享結算結果，不是任何人拿到都能看的帳本連結。</li>
+<li><b>不亂猜</b>：讀到的帳目先給你確認；不確定的行不加入，並說明原因。</li>
+<li><b>免安裝、免註冊、不限筆數</b>：打開網頁就能用。</li>
+<li><b>帳本不放上網</b>：只分享結算結果，不產生帳本連結。</li>
 <li><b>家庭照顧分攤</b>：看護薪資、長照自付額、醫藥費可依比例分，每月按「記下一期」重來。</li>
 </ul>
 <h2>常見問題</h2>
@@ -121,7 +122,7 @@
 </main>
 <footer class="site"><div class="wrap">
 <p>Sumpan 算盤提供的是試算工具，結果僅供參考，不是法律、稅務或社福資格的認定；實際金額以主管機關或服務單位核定為準。</p>
-<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　稅制數字最後查核：2026-11-29</p>
+<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-11-29</p>
 <p>© 2026 Sumpan 算盤</p>
 </div></footer>
 <script src="../assets/split.js"></script>

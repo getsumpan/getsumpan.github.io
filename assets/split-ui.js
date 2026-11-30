@@ -70,22 +70,50 @@
   [$("mode-equal"), $("mode-weight")].forEach(function (r) { r.addEventListener("change", function () { st.mode = this.value; all(); }); });
 
   /* ---- 貼上文字 ---- */
+  // 貼上文字 → 先列出讀到的內容給使用者確認，按「加入」才寫進帳目（不會默默加進錯的帳）。
   $("parse").addEventListener("click", function () {
     noSave = false;
-    var r = S.parseText($("paste").value, st.members, st.me, st.base);
-    if (st.members.length + r.added.length > 30) { $("parse-msg").textContent = "成員最多 30 位，請先移除用不到的名字。"; return; }
-    r.members.forEach(addMember);
-    r.items.forEach(function (it) { st.items.push({ desc: it.desc, payer: cleanName(it.payer), amount: it.amount, currency: it.currency,
-      among: it.among ? it.among.map(cleanName) : null }); });
-    var msg = $("parse-msg"); msg.textContent = "";
-    msg.appendChild(el("p", { text: "加進 " + r.items.length + " 筆。" + (r.added.length ? "新加入成員：" + r.added.join("、") + "（名字打錯可以在上面移除）。" : "") + (r.skipped.length ? "有 " + r.skipped.length + " 行沒加：" : "") }));
-    if (r.skipped.length) {
-      var ul = el("ul");
-      r.skipped.slice(0, 20).forEach(function (s) { ul.appendChild(el("li", { text: "第 " + s.line + " 行「" + s.text + "」：" + s.reason })); });
+    var r = S.parseText($("paste").value, st.members, st.me, st.base), msg = $("parse-msg");
+    msg.textContent = "";
+    r.items = r.items.filter(function (it) {
+      if (cleanName(it.payer)) return true;
+      r.skipped.push({ line: it.line, text: it.text, reason: "付款人名字不能用，請改名" }); return false;
+    });
+    if (st.members.length + r.added.length > 30) { msg.textContent = "成員最多 30 位，請先移除用不到的名字。"; return; }
+    if (r.items.length) {
+      msg.appendChild(el("p", { text: "讀到 " + r.items.length + " 筆，請確認後再加入：" }));
+      var ul = el("ul", { className: "preview" }), boxes = [];
+      r.items.forEach(function (it) {
+        var cb = el("input", { type: "checkbox", checked: true });
+        boxes.push(cb);
+        var who = it.among ? it.among.join("、") + " 分" : "全部人分";
+        ul.appendChild(el("li", null, [el("label", null, [cb,
+          el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
+          el("small", { text: "原文：" + it.text })])]));
+      });
       msg.appendChild(ul);
+      if (r.added.length) msg.appendChild(el("p", { text: "會新加入成員：" + r.added.join("、") + "。名字打錯的話，取消勾選或加入後在上面移除。" }));
+      var go = el("button", { type: "button", className: "btn", text: "加入勾選的帳目" });
+      go.addEventListener("click", function () {
+        var n = 0;
+        r.items.forEach(function (it, k) {
+          if (!boxes[k].checked) return;
+          [it.payer].concat(it.among || []).forEach(addMember);
+          st.items.push({ desc: it.desc, payer: cleanName(it.payer), amount: it.amount, currency: it.currency, among: it.among ? it.among.map(cleanName) : null }); n++;
+        });
+        msg.textContent = ""; msg.appendChild(el("p", { text: "已加入 " + n + " 筆。" }));
+        if (n) $("paste").value = "";
+        all();
+      });
+      msg.appendChild(go);
     }
-    if (r.items.length) $("paste").value = "";
-    all();
+    if (r.skipped.length) {
+      msg.appendChild(el("p", { text: "有 " + r.skipped.length + " 行沒讀進來：" }));
+      var ul2 = el("ul");
+      r.skipped.slice(0, 20).forEach(function (x) { ul2.appendChild(el("li", { text: "第 " + x.line + " 行「" + x.text + "」：" + x.reason })); });
+      msg.appendChild(ul2);
+    }
+    if (!r.items.length && !r.skipped.length) msg.textContent = "沒有貼上文字。";
   });
 
   /* ---- 帳目 ---- */
@@ -182,7 +210,9 @@
   $("line").addEventListener("click", function () {
     var t = shareText(), msg = $("copy-msg");
     if (!t) { msg.textContent = "還沒有可以分享的結果。"; return; }
-    if (t.length > 1500) t = t.split("\n明細：")[0] + "\n（明細太長，請另外複製）\nhttps://getsumpan.github.io/split/";
+    var LIMIT = 6000;   // 編碼後的網址長度上限，太長 LINE 可能開不起來
+    if (encodeURIComponent(t).length > LIMIT) t = t.split("\n明細：")[0] + "\n（明細太長，請另外複製）\nhttps://getsumpan.github.io/split/";
+    if (encodeURIComponent(t).length > LIMIT) { msg.textContent = "結算內容太長，請改用「複製結算文字」貼到 LINE。"; return; }
     window.open("https://line.me/R/share?text=" + encodeURIComponent(t), "_blank", "noopener");
   });
   $("img").addEventListener("click", function () {
