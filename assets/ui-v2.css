@@ -251,12 +251,3 @@ header.site{background:color-mix(in srgb,var(--paper) 88%,transparent)}
 a.mark{min-height:44px;display:inline-flex;align-items:center}
 .f input[aria-invalid="true"]{box-shadow:0 0 0 2px var(--warn)}
 @media print{header.site,nav.main,.range,.stepper button,.thumb{display:none!important} body{background:#fff!important;color:#000!important} .f input{background:none!important}}
-
-/* seo:v1 */
-.guide-links{font-size:.95rem;color:var(--muted,#5C5F58);margin:1.5rem 0}
-.guide-list{list-style:none;padding:0}.guide-list li{margin:.6rem 0}
-.prose .cta{margin:1.6rem 0}.prose .crumbs{font-size:.9rem;margin-bottom:.4rem}
-.prose .src{font-size:.85rem;color:var(--muted,#5C5F58);margin-top:2rem}
-.prose table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem}
-.prose th,.prose td{border-bottom:1px solid rgba(30,36,33,.12);padding:.45rem .5rem;text-align:left}
-.prose td.n,.prose th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
