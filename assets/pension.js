@@ -10,7 +10,7 @@
   var P115 = { ex: 101000, exKid: 151500, ex70: 151500, std: 136000, sal: 227000, br: [610000, 1380000, 2770000, 5190000],
     blt: 213000 };   // 115 年度每人基本生活費尚未公告（2026-11-30 查，媒體估 22 萬），暫用 114 年度 21.3 萬
   var TAXP = { 2026: P115, 2027: P115 };     // 2027（116 年度）尚未公告，暫用 115
-  var PROVISIONAL = { 2026: false, 2027: true }, P = P115;   // P、GRADES 保留給舊測試與相容用
+  var PROVISIONAL = { 2026: false, 2027: true }, BLT_PENDING = { 2026: true, 2027: true }, P = P115;   // P、GRADES 保留給舊測試與相容用
   var RATES = [5, 12, 20, 30, 40], SAV_CAP = 270000;
   var G115 = [1500, 3000, 4500, 6000, 7500, 8700, 9900, 11100, 12540, 13500, 15840, 16500, 17280, 17880, 19047, 20008,
     21009, 22000, 23100, 24000, 25250, 26400, 27600, 28590, 29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100,
@@ -21,7 +21,7 @@
 
   function rHalfUp(num, den) { return Math.floor((num * 2 + den) / (den * 2)); }
   function n(v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; }
-  function yr(y) { return String(y) === "2027" ? 2027 : 2026; }
+  function yr(y) { return String(y) === "2026" ? 2026 : 2027; }   // 未知年份退回最新年；每年 11 月加新年度
   function grade(wage, year) {
     var GRADES = GRADES_BY[yr(year)];
     wage = n(wage); if (!wage) return 0;
@@ -70,7 +70,7 @@
     var t12b = tax(hh(salary), year);
     var saved = t0.tax - t1.tax, saved12 = t12b.tax - t12.tax;
     return {
-      year: year, taxYear: year - 1911, provisional: PROVISIONAL[year], grade: g, pct: pct, monthly: monthly, months: months, contrib: contrib,
+      year: year, taxYear: year - 1911, provisional: PROVISIONAL[year], bltPending: BLT_PENDING[year], grade: g, pct: pct, monthly: monthly, months: months, contrib: contrib,
       before: t0, after: t1, saved: saved, netCost: contrib - saved,
       ratio: contrib > 0 ? saved / contrib : 0,
       full: { contrib: monthly * 12, saved: saved12, before: t12b, after: t12 }
