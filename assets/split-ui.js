@@ -84,12 +84,12 @@
       msg.appendChild(el("p", { text: "讀到 " + r.items.length + " 筆，請確認後再加入：" }));
       var ul = el("ul", { className: "preview" }), boxes = [];
       r.items.forEach(function (it) {
-        var cb = el("input", { type: "checkbox", checked: !it.presumed });
+        var cb = el("input", { type: "checkbox", checked: !it.presumed && !it.newNames.length });
         boxes.push(cb);
         var who = it.among ? it.among.join("、") + " 分" : "全部人分";
         ul.appendChild(el("li", null, [el("label", null, [cb,
           el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
-          el("small", { text: (it.presumed ? "沒寫誰付，先當作發話的人付的，確認後再勾選。" : "") + "原文：" + it.text })])]));
+          el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? "「" + it.payer + "」不在成員名單，確定是人名再勾選。" : "") + "原文：" + it.text })])]));
       });
       msg.appendChild(ul);
       if (r.added.length) msg.appendChild(el("p", { text: "會新加入成員：" + r.added.join("、") + "。名字打錯的話，取消勾選或加入後在上面移除。" }));
@@ -256,7 +256,7 @@
   });
   $("next-month").addEventListener("click", function () {
     if (!window.confirm("清空帳目、保留成員與比例，開始記下一期？記得先複製這期結果。")) return;
-    st.items = []; all();
+    st.items = []; $("parse-msg").textContent = ""; all();
   });
   $("clear").addEventListener("click", function () {
     if (!window.confirm("清除這台裝置上的所有分帳資料？")) return;
