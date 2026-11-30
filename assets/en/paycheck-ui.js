@@ -8,7 +8,6 @@
   // "$60,000", "60000", "60k" and "1.2m" all work; anything else counts as 0
   function parse(s) {
     s = String(s).replace(/[$\s]/g, "").toLowerCase(); var m = 1;
-    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return 0;                   // "85.000" is ambiguous: ask instead of guessing
     if (s.indexOf(",") >= 0) { if (!/^\d{1,3}(,\d{3})+(\.\d+)?[km]?$/.test(s)) return 0; s = s.replace(/,/g, ""); }
     if (!/^\d*\.?\d+[km]?$|^\d+\.[km]?$/.test(s)) return 0;
     if (/k$/.test(s)) { m = 1e3; s = s.slice(0, -1); } else if (/m$/.test(s)) { m = 1e6; s = s.slice(0, -1); }
@@ -80,7 +79,9 @@
     $("raise").placeholder = hourly ? "e.g. 25" : "e.g. 65,000";
     var big = hourly && parse(f.amount.value) > 1000;
     $("amount-msg").textContent = big ? "That looks like a yearly salary, not an hourly wage. Switch to Salary above?" : "We couldn't read that number. Try something like 60000 or 60k.";
-    $("amount-msg").hidden = !(big || bad(f.amount.value));
+    var amb = !hourly && /^\s*\$?\d{1,3}(\.\d{3})+\s*$/.test(f.amount.value);
+    if (amb) $("amount-msg").textContent = "Did you mean " + f.amount.value.trim().replace(/\./g, ",") + "? Use commas, not periods, for thousands.";
+    $("amount-msg").hidden = !(big || amb || bad(f.amount.value));
     checkFields();
     var st = f.state.value;
     $("opt-ca").hidden = st !== "CA"; $("opt-il").hidden = st !== "IL"; $("opt-az").hidden = st !== "AZ"; $("opt-wa").hidden = st !== "WA";
@@ -136,7 +137,7 @@
     if (r.ficaWages > DATA.years[i.year].fica.addlThreshold) notes.appendChild(el("li", "Employers withhold an extra 0.9% Medicare on wages over $200,000, regardless of filing status. Your actual Additional Medicare Tax is settled on your tax return."));
     if (r.stale) notes.appendChild(el("li", r.stale));
     r.lines.forEach(function (l) { if (l.cap) notes.appendChild(el("li", l.name + " applies only to the first " + dollars(l.cap) +
-      " of wages, around paycheck " + Math.ceil(l.cap / (r.gross / n)) + " of " + n + ". The table shows the yearly total; paychecks after that are larger.")); });
+      " of wages, around paycheck " + l.capPeriod + " of " + n + ". The table shows the yearly total; paychecks after that are larger.")); });
     var lim = DATA.k401Limit[i.year];
     if (lim && r.k401 > lim) notes.appendChild(el("li", "Your 401(k) amount (" + dollars(r.k401) + ") is above the IRS limit of " + dollars(lim) +
       " for " + i.year + ". People 50 and older can add catch-up contributions. Your plan will usually stop deferring at the limit."));
@@ -157,9 +158,9 @@
     var cmp = $("cmp"); cmp.replaceChildren();
     var all = codes.map(function (c) { return { c: c, r: P.calc(DATA, inputs({ state: c })) }; }).sort(function (a, b) { return b.r.net - a.r.net; });
     all.forEach(function (x) {
-      var li = el("li"), d = x.r.perPeriod - r.perPeriod, Sx = DATA.years[i.year].states[x.c];
+      var li = el("li"), d = x.r.headline - r.headline, Sx = DATA.years[i.year].states[x.c];
       var a = el("a", Sx.name); a.href = (PAGE_STATE ? "../" : "") + Sx.slug + "/"; li.appendChild(a);
-      li.appendChild(el("span", cents(x.r.perPeriod), "n"));
+      li.appendChild(el("span", cents(x.r.headline), "n"));
       li.appendChild(el("span", x.c === st ? "you" : (Math.abs(d) < 0.005 ? "same" : (d > 0 ? "+" : "") + cents(d)), "d " + (d > 0.005 ? "up" : d < -0.005 ? "down" : "")));
       if (x.c === st) li.className = "me";
       cmp.appendChild(li);
@@ -172,8 +173,8 @@
     var v = parse($("raise").value), out = $("raise-out");
     if (!v || !last.r.gross) { out.textContent = ""; return; }
     var hourly = radio("pay") === "hour", g = hourly ? v * Math.min(parse(f.hours.value), 100) * 52 : v;
-    var r2 = P.calc(DATA, inputs({ gross: g })), d = r2.perPeriod - last.r.perPeriod, dg = (g - last.r.gross) / last.r.periods;
-    out.textContent = "Take-home becomes " + cents(r2.perPeriod) + " per paycheck (" + (d >= 0 ? "+" : "") + cents(d) + "). Of each extra $1 of gross pay you keep about " +
+    var r2 = P.calc(DATA, inputs({ gross: g })), d = r2.headline - last.r.headline, dg = (g - last.r.gross) / last.r.periods;
+    out.textContent = "Take-home becomes " + cents(r2.headline) + " per paycheck (" + (d >= 0 ? "+" : "") + cents(d) + "). Of each extra $1 of gross pay you keep about " +
       (dg ? Math.round(d / dg * 100) : 0) + "¢.";
   }
 
@@ -201,7 +202,7 @@
       .map(function (l) { return "- " + l.name + ": " + dollars(l.annual) + " a year"; }).join("\n");
     var txt = "My estimated " + i.year + " paycheck in " + S.name + " (" + STATUS[i.status] + ", paid " + FREQ[i.periods] + "):\n" +
       "- Gross pay: " + dollars(r.gross) + " a year\n" + (r.k401 ? "- Pre-tax 401(k): " + dollars(r.k401) + "\n" : "") + (r.s125 ? "- Pre-tax health: " + dollars(r.s125) + "\n" : "") +
-      lines + "\n- Take-home: " + cents(r.perPeriod) + " per paycheck\n\nEstimated with the Sumpan paycheck calculator (IRS Pub. 15-T percentage method). " +
+      lines + "\n- Take-home: " + cents(r.headline) + " per paycheck" + (r.early != null ? " early in the year (" + cents(r.perPeriod) + " averaged over the year)" : "") + "\n\nEstimated with the Sumpan paycheck calculator (IRS Pub. 15-T percentage method). " +
       "Is this a reasonable estimate for my situation, and what could make my real paycheck different?";
     var done = function () { $("copy-msg").textContent = "Copied. Paste it into your own AI assistant. Nothing was sent anywhere."; };
     var fail = function () { $("copy-msg").textContent = "Your browser didn't allow copying. The summary is below; select it and copy."; var ta = $("copy-text"); ta.hidden = false; ta.value = txt; ta.select(); };

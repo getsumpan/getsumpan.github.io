@@ -84,14 +84,16 @@
     return { annual: Math.max(0, tax), steps: steps };
   }
 
-  function payrollExtras(S, D, w, opt) {
+  function payrollExtras(S, D, w, opt, n) {
     return (S.payroll || []).filter(function (p) { return !(p.exemptOpt && opt[p.exemptOpt]); }).map(function (p) {
       var full = p.base === "gross" ? w.gross : p.base === "noK401" ? w.gross - w.s125 - w.k401 : w.gross - w.s125;
       var cap = p.cap === "ss" ? D.fica.ssBase : p.cap || 0, base = cap ? Math.min(full, cap) : full;
       var amt = base * p.rate;
       if (p.max != null) amt = Math.min(amt, p.max);
       if (p.weekly != null) amt = Math.min(amt, p.weekly * 52);
-      return { name: p.name, annual: amt, note: p.note || "", uncapped: full * p.rate, cap: cap && full > cap ? cap : 0 };
+      var per = full / n, firstCheck = (cap ? Math.min(per, cap) : per) * p.rate;
+      return { name: p.name, annual: amt, note: p.note || "", first: firstCheck, cap: cap && full > cap ? cap : 0,
+        capPeriod: cap && full > cap ? Math.ceil(cap / per) : 0 };
     });
   }
 
@@ -110,7 +112,7 @@
     var med = ficaWages * D.fica.med + Math.max(0, ficaWages - D.fica.addlThreshold) * D.fica.addl;
     var w = { taxable: S.tax && S.tax.k401Taxable ? gross - s125 : fedWages, gross: gross, s125: s125, k401: k401 };
     var sti = stateIncome(S, i, w);
-    var extras = payrollExtras(S, D, w, i.stateOpt || {});
+    var extras = payrollExtras(S, D, w, i.stateOpt || {}, n);
     var extraTotal = extras.reduce(function (a, e) { return a + e.annual; }, 0);
     var stateAnnual = r2(sti.annual / n) * n;          // states withhold per paycheck; round per period like payroll
     var lines = [
@@ -119,15 +121,17 @@
       { key: "med", name: "Medicare (1.45%" + (ficaWages > D.fica.addlThreshold ? " + 0.9%" : "") + ")", annual: med },
       { key: "state", name: S.name + " income tax", annual: stateAnnual, none: !S.tax || S.tax.type === "none" }
     ];
-    extras.forEach(function (e) { lines.push({ key: "x", name: e.name, annual: e.annual, note: e.note, cap: e.cap }); });
+    extras.forEach(function (e) { lines.push({ key: "x", name: e.name, annual: e.annual, note: e.note, cap: e.cap, capPeriod: e.capPeriod }); });
     var taxes = lines.reduce(function (a, l) { return a + l.annual; }, 0);
     var net = gross - k401 - s125 - after - taxes;
     // A paycheck early in the year, before any wage cap is reached and before the extra 0.9% Medicare starts
     var capped = ficaWages > D.fica.ssBase || ficaWages > D.fica.addlThreshold || extras.some(function (e) { return e.cap; });
-    var early = (gross - k401 - s125 - after - fed.annual - stateAnnual - ficaWages * (D.fica.ss + D.fica.med) -
-      extras.reduce(function (a, e) { return a + e.uncapped; }, 0)) / n;
+    // first paycheck of the year: caps apply to that single check's wages
+    var fw1 = ficaWages / n;
+    var early = (gross - k401 - s125 - after - fed.annual - stateAnnual) / n - Math.min(fw1, D.fica.ssBase) * D.fica.ss - fw1 * D.fica.med -
+      Math.max(0, fw1 - D.fica.addlThreshold) * D.fica.addl - extras.reduce(function (a, e) { return a + e.first; }, 0);
     return {
-      early: capped ? early : null,
+      early: capped ? early : null, headline: capped ? early : net / n,
       gross: gross, periods: n, k401: k401, s125: s125, afterTax: after,
       fedWages: fedWages, ficaWages: ficaWages, fedAdjWage: fed.adjWage,
       lines: lines, taxes: taxes, net: net, perPeriod: net / n,
