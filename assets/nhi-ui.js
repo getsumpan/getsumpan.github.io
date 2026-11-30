@@ -45,6 +45,8 @@
   var last = null;
   function run() {
     var inp = read(), r = C.calc(inp); last = { inp: inp, r: r };
+    // 列了公司獎金卻還沒填投保金額：打開「進階」讓人看到要填的欄位
+    if (!inp.insured && inp.items.some(function (x) { return x.type === "bonus"; }) && $("nhi-adv") && !$("nhi-adv").open) $("nhi-adv").open = true;
     if (dirty) { inp.savedIn = new Date().getFullYear(); F.store(KEY, inp); }   // 使用者動過才存，清除後不再寫回預設值
     $("res-year").textContent = "試算結果：" + r.year + " 年入帳";
     $("total").textContent = F.money(r.total);

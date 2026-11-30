@@ -1,7 +1,14 @@
 /* 問答式精靈：一次一題，可跳過不適用的題目，也可一次展開全部。 */
 window.SumpanWizard = function (opt) {
   "use strict";
-  var wiz = document.getElementById("wiz"), qs = [].slice.call(wiz.querySelectorAll(".q"));
+  var wiz = document.getElementById("wiz");
+  if (!document.getElementById("next")) {   // 簡化版：題目直接顯示，填了就即時重算
+    var qs0 = [].slice.call(wiz.querySelectorAll(".q"));
+    var upd = function () { qs0.forEach(function (q) { q.hidden = !!(opt.skip && opt.skip(q.dataset.q)); }); };
+    ["input", "change"].forEach(function (t) { wiz.addEventListener(t, function () { if (opt.change) opt.change(); upd(); }); });
+    upd(); return { refresh: upd };
+  }
+  var qs = [].slice.call(wiz.querySelectorAll(".q"));
   var back = document.getElementById("back"), next = document.getElementById("next"), i = 0, all = false;
   function active() { return qs.filter(function (q) { return !(opt.skip && opt.skip(q.dataset.q)); }); }
   function show() {

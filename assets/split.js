@@ -256,8 +256,8 @@
     String(text).split(/\r?\n/).forEach(function (raw, i) {
       if (!raw.trim()) return;
       var r = parseLine(raw, mem, me, base);
-      if (r.ok) { r.line = i + 1; r.text = raw.trim().slice(0, 60); r.newNames.forEach(function (n) { if (mem.indexOf(n) < 0) { mem.push(n); added.push(n); } }); out.push(r); }
-      else skipped.push({ line: i + 1, text: raw.trim().slice(0, 40), reason: r.reason });
+      if (r.ok) { r.line = i + 1; r.text = raw.trim().slice(0, 60); r.raw = raw.trim(); r.newNames.forEach(function (n) { if (mem.indexOf(n) < 0) { mem.push(n); added.push(n); } }); out.push(r); }
+      else skipped.push({ line: i + 1, text: raw.trim().slice(0, 40), raw: raw.trim(), reason: r.reason });
     });
     return { items: out, members: mem, skipped: skipped, added: added };
   }

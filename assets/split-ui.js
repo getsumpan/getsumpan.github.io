@@ -72,7 +72,7 @@
   /* ---- 貼上文字 ---- */
   // 貼上文字 → 先列出讀到的內容給使用者確認，按「加入」才寫進帳目（不會默默加進錯的帳）。
   // 讀到的帳目預覽：按鈕寫出要加入幾筆、幾筆待確認；沒勾的留在清單標黃，不會默默消失
-  function preview(items, added, skipped) {
+  function preview(items, added, skipped, noMembers) {
     var box = el("div", { className: "pv" }), boxes = [];
     function label() {
       var on = boxes.filter(function (b) { return b.checked; }).length, off = boxes.length - on;
@@ -82,7 +82,7 @@
     box.appendChild(el("p", { text: "讀到 " + items.length + " 筆，請確認後再加入：" }));
     var ul = el("ul", { className: "preview" });
     items.forEach(function (it) {
-      var cb = el("input", { type: "checkbox", checked: !it.presumed && !it.newNames.length });
+      var cb = el("input", { type: "checkbox", checked: !it.presumed && (noMembers || !it.newNames.length) });
       boxes.push(cb); cb.addEventListener("change", function () { li.classList.toggle("pending", !cb.checked); label(); });
       var who = it.among ? it.among.join("、") + " 分" : "全部人分";
       var li = el("li", { className: cb.checked ? "" : "pending" }, [el("label", null, [cb,
@@ -102,10 +102,10 @@
       });
       var done = el("p", { text: "已加入 " + n + " 筆。" + (rest.length ? "還有 " + rest.length + " 筆待確認，留在下面：確認後勾選加入，不要的可以不理。" : "") });
       var restNames = added.filter(function (m) { return st.members.indexOf(m) < 0; });
-      var next = rest.length ? preview(rest, restNames, []) : null;
+      var next = rest.length ? preview(rest, restNames, skipped) : null;
       box.replaceWith(done); if (next) done.insertAdjacentElement("afterend", next);
       // 文字框只留還沒加入的原文（待確認＋沒讀進來的行），再按一次解析也不會重複入帳
-      $("paste").value = rest.map(function (it) { return it.text; }).concat((skipped || []).map(function (x) { return x.text; })).join("\n");
+      $("paste").value = rest.map(function (it) { return it.raw || it.text; }).concat((skipped || []).map(function (x) { return x.raw || x.text; })).join("\n");
       all();
     });
     box.appendChild(go); label();
@@ -113,19 +113,24 @@
   }
   $("parse").addEventListener("click", function () {
     noSave = false;
-    var r = S.parseText($("paste").value, st.members, st.me, st.base), msg = $("parse-msg");
+    var noMembers = !st.members.length, r = S.parseText($("paste").value, st.members, st.me, st.base), msg = $("parse-msg");
     msg.textContent = "";
     r.items = r.items.filter(function (it) {
       if (cleanName(it.payer)) return true;
-      r.skipped.push({ line: it.line, text: it.text, reason: "付款人名字不能用，請改名" }); return false;
+      r.skipped.push({ line: it.line, text: it.text, raw: it.raw, reason: "付款人名字不能用，請改名" }); return false;
     });
     if (st.members.length + r.added.length > 30) { msg.textContent = "成員最多 30 位，請先移除用不到的名字。"; return; }
-    if (r.items.length) msg.appendChild(preview(r.items, r.added, r.skipped));
+    if (r.items.length) msg.appendChild(preview(r.items, r.added, r.skipped, noMembers));
     if (r.skipped.length) {
       msg.appendChild(el("p", { text: "有 " + r.skipped.length + " 行沒讀進來：" }));
       var ul2 = el("ul");
       r.skipped.slice(0, 20).forEach(function (x) { ul2.appendChild(el("li", { text: "第 " + x.line + " 行「" + x.text + "」：" + x.reason })); });
       msg.appendChild(ul2);
+      // 有「我」是誰看不出來的行：打開「進階」，讓人直接選「對話裡的我是誰」
+      if (r.skipped.some(function (x) { return /「我」是誰/.test(x.reason); }) && $("mem-adv")) {
+        $("mem-adv").open = true;
+        msg.appendChild(el("p", { text: "「對話裡的我是誰」在下方「進階」，選好後再按一次。" }));
+      }
     }
     if (!r.items.length && !r.skipped.length) msg.textContent = "沒有貼上文字。";
   });
