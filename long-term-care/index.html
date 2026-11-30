@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../assets/guard.js"></script>
+<title>長照補助試算 2026：四包錢額度、每月自付多少（CMS 2–8 級）｜Sumpan 算盤</title>
+<meta name="description" content="免費線上試算長照 2.0／3.0 補助：選長照需要等級、身分與居住地，一次算出照顧服務、交通接送、輔具與居家無障礙、喘息服務的額度與自付額。含外籍看護家庭 30% 規定與 2026 年 7 月輔具第二組。資料不上傳。">
+<link rel="canonical" href="https://getsumpan.github.io/long-term-care/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sumpan 算盤">
+<meta property="og:title" content="長照補助試算 2026：四包錢額度、每月自付多少（CMS 2–8 級）｜Sumpan 算盤">
+<meta property="og:description" content="免費線上試算長照 2.0／3.0 補助：選長照需要等級、身分與居住地，一次算出照顧服務、交通接送、輔具與居家無障礙、喘息服務的額度與自付額。含外籍看護家庭 30% 規定與 2026 年 7 月輔具第二組。資料不上傳。">
+<meta property="og:url" content="https://getsumpan.github.io/long-term-care/">
+<meta property="og:locale" content="zh_TW">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"長照補助試算","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0af7157a9fa9472f82d9f82ff28b09f7"}'></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="mark" href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="3" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="11" x2="28" y2="11" stroke="currentColor" stroke-width="2"/><g fill="#8C3B2E"><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="21" cy="7" r="2.6"/><circle cx="9" cy="19" r="2.6"/><circle cx="21" cy="23" r="2.6"/></g><g stroke="currentColor" stroke-width="1.2"><line x1="9" y1="3" x2="9" y2="27" opacity=".5"/><line x1="15" y1="3" x2="15" y2="27" opacity=".5"/><line x1="21" y1="3" x2="21" y2="27" opacity=".5"/></g></svg><span>Sumpan 算盤</span></a>
+<nav class="main" aria-label="主選單"><a href="../dividend-tax/">股利試算</a><a href="../nhi-premium/">補充保費</a><a href="../labor-pension/">勞退自提</a><a href="../split/">分帳結算</a><a href="../long-term-care/" aria-current="page">長照補助</a><a href="../faq/">常見問題</a><a href="../refund/">退款政策</a></nav>
+</div></header>
+<main>
+<div class="wrap">
+<h1>長照補助試算：爸媽每月能用多少、自己要付多少</h1>
+<p class="lede">選長照需要等級（CMS 2 到 8 級）、家裡身分和住哪裡，一次算出長照四包錢：照顧服務、交通接送、輔具與居家無障礙、喘息服務，各有多少額度、用滿時家裡每月自付多少。有請外籍看護的家庭也算得出來。資料只在你的瀏覽器計算，不會上傳。</p>
+
+<div class="calc">
+<form class="inputs" id="f" autocomplete="off">
+<fieldset><legend>長輩的狀況</legend>
+<div class="f"><label for="level">長照需要等級<small>照顧管理專員評估後通知的「CMS 等級」；還沒評估可以先選看看</small></label>
+<select id="level"><option value="2">第 2 級</option><option value="3">第 3 級</option><option value="4" selected>第 4 級</option><option value="5">第 5 級</option><option value="6">第 6 級</option><option value="7">第 7 級</option><option value="8">第 8 級</option></select></div>
+<div class="f"><label for="cls">家裡的身分<small>決定部分負擔比率</small></label>
+<select id="cls"><option value="3" selected>一般戶</option><option value="2">領中低收入老人生活津貼（半額）或身心障礙者生活補助</option><option value="1">低收入戶、中低收入戶，或領中低收入老人生活津貼（全額）</option></select></div>
+<div class="f"><label for="county">住在哪個縣市</label><select id="county"></select></div>
+<div class="f" id="town-row"><label for="town">鄉鎮市區<small>部分山區、偏遠鄉鎮的交通接送額度比較高</small></label><select id="town"></select></div>
+<div class="f"><label for="foreign">家裡有請外籍看護（或家庭幫傭）嗎</label><select id="foreign"><option value="0" selected>沒有</option><option value="1">有</option></select></div>
+<div class="f"><label for="aids">輔具與居家無障礙申請哪一組<small>2026 年 7 月 1 日起可選第二組（額度較高，限特定項目）</small></label>
+<select id="aids"><option value="g1" selected>第一組（3 年 4 萬）</option><option value="g2">第二組（3 年 6 萬）</option></select></div>
+</fieldset>
+<details class="how"><summary>填實際使用的金額（選填）</summary>
+<p class="note">照顧計畫核定後，個管師會給你每月的服務項目與金額。不填就當作額度全部用滿。超過額度的部分要全額自費。</p>
+<div class="f"><label for="care-use">每月照顧及專業服務使用金額</label><input id="care-use" type="text" inputmode="numeric" placeholder="用滿"></div>
+<div class="f"><label for="trans-use">每月交通接送使用金額<small>只限就醫、復健、洗腎</small></label><input id="trans-use" type="text" inputmode="numeric" placeholder="用滿"></div>
+<div class="f"><label for="resp-use">今年喘息服務使用金額</label><input id="resp-use" type="text" inputmode="numeric" placeholder="用滿"></div>
+<div class="f"><label for="aids-use">這次輔具與居家無障礙金額</label><input id="aids-use" type="text" inputmode="numeric" placeholder="用滿"></div>
+</details>
+</form>
+
+<section class="result" aria-label="試算結果">
+<div aria-live="polite"><p class="note" id="big-label">額度用滿時，家裡每月自付</p>
+<p class="big" id="month-self">NT$0</p>
+<p class="verdict-sub" id="sum"></p></div>
+<table class="list"><thead><tr><th>項目</th><th class="n">政府額度</th><th class="n">家裡自付</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="kpis"><div><b id="year-gov">—</b><span>一年政府最多補助（不含輔具）</span></div><div><b id="year-self">—</b><span>一年家裡自付（不含輔具）</span></div></div>
+<div class="ai"><b>兄弟姊妹要分攤自付額？</b> <a href="../split/">用分帳結算依比例分</a>
+<div class="row"><button type="button" id="copy">複製試算結果</button><button type="button" id="clear">清除這台裝置的資料</button></div><span class="note" id="copy-msg" aria-live="polite"></span></div>
+<div class="warnbox">這是依法規額度與比率的試算，不是核定結果。實際能用哪些服務、每項多少錢，以照顧管理專員核定的照顧計畫為準。照顧服務額度沒用完，可以在 6 個月內保留使用；不同包之間的額度不能互相流用。住宿式機構（安養院、護理之家）不適用這些額度，另有住宿式服務補助。你選的等級、身分和縣市會記在這台裝置的瀏覽器（localStorage），下次打開不用重選，不會上傳；按「清除這台裝置的資料」可以刪掉。</div>
+</section>
+</div>
+
+<section class="narrow prose">
+<h2>長照四包錢的規則（2026 年）</h2>
+<ul>
+<li><b>照顧及專業服務（每月）</b>：第 2 級 10,020 元、第 3 級 15,460 元、第 4 級 18,580 元、第 5 級 24,100 元、第 6 級 28,070 元、第 7 級 32,090 元、第 8 級 36,180 元。居家服務、日間照顧、家庭托顧、專業復能都從這包扣。</li>
+<li><b>交通接送（每月）</b>：依居住地區分四區，1,680、1,840、2,000、2,400 元，只能用在就醫、復健、洗腎。</li>
+<li><b>輔具及居家無障礙（每 3 年）</b>：第一組 4 萬元；2026 年 7 月 1 日起可改選第二組 6 萬元（限特定輔具項目，居家無障礙改善 3 年內以 2 萬元為限）。2026 年 6 月 30 日前已用第一組的，要滿 3 年才能申請第二組。</li>
+<li><b>喘息服務（每年）</b>：第 2 到 6 級 32,340 元，第 7、8 級 48,510 元。讓家裡主要照顧的人休息。</li>
+<li><b>部分負擔</b>：一般戶照顧服務與喘息 16%、輔具 30%、交通 21% 到 30%（越偏遠越低）；領中低收入老人生活津貼半額或身障生活補助的是 5%、10%、7% 到 10%；低收入戶、中低收入戶、領中低收入老人生活津貼全額的免付。自付額小數點以下無條件捨去。</li>
+<li><b>有請外籍看護的家庭</b>：照顧及專業服務只給額度的 30%，而且不能用在居家照顧服務（可以用專業服務、到宅沐浴車等）。交通接送、輔具、喘息的額度不受 30% 規定影響，實際能不能使用以照專核定為準。</li>
+</ul>
+<h2>跟其他長照試算差在哪</h2>
+<ul>
+<li>四包錢一次算，包含 2026 年 7 月上路的輔具第二組，以及外籍看護家庭只給 30% 的規定。</li>
+<li>交通接送依縣市和偏遠鄉鎮自動判斷是第幾區，不用自己查表。</li>
+<li>中低收入戶的比率照法規寫：列冊中低收入戶免部分負擔（有些文章寫成 5%）。</li>
+<li>可以填實際使用金額，看超出額度要自費多少；結果可以直接帶去分帳結算，讓兄弟姊妹依比例分。</li>
+</ul>
+<p class="note">依據：衛生福利部《長期照顧服務申請及給付辦法》114 年 6 月 19 日修正發布（附表二給付額度、附表三交通接送分區、附表五部分負擔比率），輔具第二組自 115 年 7 月 1 日施行。最後查核：2026-11-29。申請長照：撥 1966 長照專線，或向各縣市長期照顧管理中心申請。</p>
+</section>
+
+</main>
+<footer class="site"><div class="wrap">
+<p>Sumpan 算盤提供的是試算工具，作者不是會計師或記帳士，不提供個人報稅諮詢，也不推薦任何股票或基金。結果僅供參考，不構成稅務或投資建議；實際稅額以財政部電子申報系統計算結果為準。</p>
+<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　稅制數字最後查核：2026-11-29</p>
+<p>© 2026 Sumpan 算盤</p>
+</div></footer>
+<script src="../assets/wizard.js"></script>
+<script src="../assets/ltc.js"></script>
+<script src="../assets/ltc-ui.js"></script>
+</body>
+</html>
