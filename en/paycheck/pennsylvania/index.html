@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../../../assets/guard.js"></script>
+<title>Pennsylvania Paycheck Calculator 2026–2027: Take-Home Pay After Taxes | Sumpan</title>
+<meta name="description" content="Free Pennsylvania paycheck calculator for 2026 and 2027. See federal, Social Security, Medicare and Pennsylvania deductions per paycheck, and compare with other states. No ads, no sign-up; your numbers stay in your browser.">
+<link rel="canonical" href="https://getsumpan.github.io/en/paycheck/pennsylvania/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sumpan">
+<meta property="og:title" content="Pennsylvania Paycheck Calculator 2026–2027: Take-Home Pay After Taxes | Sumpan">
+<meta property="og:description" content="Free Pennsylvania paycheck calculator for 2026 and 2027. See federal, Social Security, Medicare and Pennsylvania deductions per paycheck, and compare with other states. No ads, no sign-up; your numbers stay in your browser.">
+<meta property="og:url" content="https://getsumpan.github.io/en/paycheck/pennsylvania/">
+<meta property="og:locale" content="en_US">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/en/en.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Pennsylvania paycheck calculator", "url": "https://getsumpan.github.io/en/paycheck/pennsylvania/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "en-US", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the Pennsylvania state income tax rate?", "acceptedAnswer": {"@type": "Answer", "text": "3.07% of taxable compensation, the same for every income level."}}, {"@type": "Question", "name": "Does a 401(k) reduce Pennsylvania tax?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pennsylvania lists employee contributions to retirement and deferred compensation plans as taxable compensation, so your PA tax is figured on wages before 401(k) deferrals."}}, {"@type": "Question", "name": "Is local tax included?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. Local earned income taxes vary by municipality. Enter your local tax per paycheck under after-tax deductions to see your real take-home."}}]}]}</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0af7157a9fa9472f82d9f82ff28b09f7"}'></script>
+</head>
+<body data-state="PA">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="mark" href="../../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="3" width="26" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="11" x2="28" y2="11" stroke="currentColor" stroke-width="2"/><g fill="#8C3B2E"><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="21" cy="7" r="2.6"/><circle cx="9" cy="19" r="2.6"/><circle cx="21" cy="23" r="2.6"/></g><g stroke="currentColor" stroke-width="1.2"><line x1="9" y1="3" x2="9" y2="27" opacity=".5"/><line x1="15" y1="3" x2="15" y2="27" opacity=".5"/><line x1="21" y1="3" x2="21" y2="27" opacity=".5"/></g></svg><span>Sumpan</span></a>
+<nav class="main" aria-label="Main"><a href="../../paycheck/" aria-current="page">Paycheck calculator</a><a href="../../about/">About & privacy</a><a href="../../../" lang="zh-Hant" hreflang="zh-Hant-TW">中文</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap">
+<p class="crumbs"><a href="../">Paycheck calculators</a> › Pennsylvania</p>
+<h1>Pennsylvania paycheck calculator</h1>
+<p class="lede">Pennsylvania has one of the simplest state income taxes: a flat 3.07% of compensation. The surprise for many people is that your 401(k) contributions don't lower it. Enter your pay to see your take-home for 2026 or 2027, per paycheck and per year.</p>
+<div class="calc">
+<form class="inputs" id="pf" autocomplete="off" novalidate>
+<fieldset><legend>Your pay</legend>
+<div class="f"><label for="state">State you work in</label><select id="state" name="state"></select></div>
+<div class="f"><span id="pay-l">Paid by</span>
+<div class="seg" role="radiogroup" aria-labelledby="pay-l">
+<label><input type="radio" name="pay" value="year" checked><span>Salary</span></label>
+<label><input type="radio" name="pay" value="hour"><span>Hourly</span></label></div></div>
+<div class="f"><label for="amount" id="amount-l">Annual salary</label><input id="amount" name="amount" type="text" inputmode="decimal" maxlength="14" placeholder="e.g. 60,000" value="60,000"></div>
+<p class="note warn" id="amount-msg" hidden>We couldn't read that number. Try something like 60000 or 60k.</p>
+<div class="f" id="hours-row" hidden><label for="hours">Hours per week</label><input id="hours" name="hours" type="text" inputmode="decimal" maxlength="5" value="40"></div>
+<div class="f"><label for="freq">How often you're paid</label><select id="freq" name="freq">
+<option value="52">Weekly (52 a year)</option><option value="26" selected>Every two weeks (26)</option><option value="24">Twice a month (24)</option><option value="12">Monthly (12)</option></select></div>
+<div class="f"><span id="st-l">Filing status on your W-4</span>
+<div class="seg seg3" role="radiogroup" aria-labelledby="st-l">
+<label><input type="radio" name="status" value="s" checked><span>Single</span></label>
+<label><input type="radio" name="status" value="mfj"><span>Married jointly</span></label>
+<label><input type="radio" name="status" value="hoh"><span>Head of household</span></label></div></div>
+<div class="f"><span id="yr-l">Paycheck date<small>The pay date decides the tax year</small></span>
+<div class="seg" role="radiogroup" aria-labelledby="yr-l">
+<label><input type="radio" name="year" value="2026" checked><span>2026</span></label>
+<label><input type="radio" name="year" value="2027"><span>2027</span></label></div></div>
+</fieldset>
+
+<details class="how more"><summary>Deductions and W-4 details <span class="note">(optional)</span></summary>
+<div class="f"><label for="k401">401(k) or 403(b), % of pay<small>Traditional, pre-tax. Roth goes under after-tax.</small></label><input id="k401" name="k401" type="text" inputmode="decimal" maxlength="5" value="0"></div>
+<div class="f"><label for="health">Pre-tax health, dental, vision insurance<small>Per paycheck, from your pay stub. HSA and FSA rules differ by state, so leave them out.</small></label><input id="health" name="health" type="text" inputmode="decimal" maxlength="10" value="0"></div>
+<div class="f"><label for="after">After-tax deductions<small>Per paycheck: Roth 401(k), local tax, union dues</small></label><input id="after" name="after" type="text" inputmode="decimal" maxlength="10" value="0"></div>
+<div class="f"><label for="step2">W-4 Step 2 box checked<small>Two jobs, or both spouses work, and you checked the box</small></label><input id="step2" name="step2" type="checkbox"></div>
+<div class="f"><label for="credits">W-4 Step 3: dependents credit<small>Total dollars per year, e.g. $2,200 per child in 2026</small></label><input id="credits" name="credits" type="text" inputmode="decimal" maxlength="10" value="0"></div>
+<div class="f"><label for="other">W-4 Step 4(a): other income<small>Per year</small></label><input id="other" name="other" type="text" inputmode="decimal" maxlength="12" value="0"></div>
+<div class="f"><label for="ded">W-4 Step 4(b): deductions<small>Per year, e.g. expected tips or overtime deduction</small></label><input id="ded" name="ded" type="text" inputmode="decimal" maxlength="12" value="0"></div>
+<div class="f"><label for="extra">W-4 Step 4(c): extra withholding<small>Per paycheck</small></label><input id="extra" name="extra" type="text" inputmode="decimal" maxlength="10" value="0"></div>
+<div id="opt-ca" hidden>
+<div class="f"><label for="caAllow">California DE 4 allowances<small>Leave blank for 1 (single, head of household) or 2 (married)</small></label><input id="caAllow" name="caAllow" type="text" inputmode="numeric" maxlength="2" value=""></div>
+<div class="f"><label for="caEst">DE 4 estimated deduction allowances<small>Line 2 of DE 4; usually 0</small></label><input id="caEst" name="caEst" type="text" inputmode="numeric" maxlength="2" value="0"></div></div>
+<div id="opt-il" hidden>
+<div class="f"><label for="ilAllow">IL-W-4 line 1 allowances<small>Leave blank for 1 (single, head of household) or 2 (married)</small></label><input id="ilAllow" name="ilAllow" type="text" inputmode="numeric" maxlength="2" value=""></div>
+<div class="f"><label for="ilAllow2">IL-W-4 line 2 allowances<small>Age 65+ or legally blind</small></label><input id="ilAllow2" name="ilAllow2" type="text" inputmode="numeric" maxlength="1" value="0"></div></div>
+<div id="opt-az" hidden>
+<div class="f"><label for="azPct">Arizona Form A-4 rate<small>2.0% if you never filed an A-4</small></label><select id="azPct" name="azPct">
+<option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1.0%</option><option value="0.015">1.5%</option><option value="0.02" selected>2.0%</option><option value="0.025">2.5%</option><option value="0.03">3.0%</option><option value="0.035">3.5%</option></select></div></div>
+<div id="opt-wa" hidden>
+<div class="f"><label for="waEx">I have an approved WA Cares exemption<small>Then the 0.58% premium isn't taken</small></label><input id="waEx" name="waEx" type="checkbox"></div></div>
+</details>
+<p class="note">Your numbers stay in this browser. <button type="button" class="linkbtn" id="clear">Clear my numbers</button> <span id="clear-msg" aria-live="polite"></span></p>
+<p class="jump"><a class="btn" href="#results">See my take-home ↓</a></p>
+</form>
+
+<section class="result" aria-label="Results" id="results">
+<div aria-live="polite" aria-atomic="true"><p class="note" id="r-cap"></p>
+<p class="big money" id="r-net">$0</p></div>
+<p class="verdict-sub" id="r-sum"></p>
+<div class="stack" id="r-bar" aria-hidden="true"></div>
+<table class="list breakdown"><thead><tr><th>Item</th><th class="n">Per paycheck</th><th class="n">Per year</th></tr></thead><tbody id="r-rows"></tbody></table>
+<ul class="notes" id="r-notes"></ul>
+<div class="whatif"><p class="wl"><b>What if your pay changes?</b></p><label for="raise" id="raise-l">New annual salary</label>
+<input id="raise" type="text" inputmode="decimal" maxlength="14" placeholder="e.g. 65,000"><p class="note" id="raise-out" aria-live="polite"></p></div>
+<details class="how"><summary>Show the calculation</summary><table class="steps"><tbody id="r-steps"></tbody></table>
+<p class="note">Federal income tax uses the IRS Publication 15-T percentage method for 2020-or-later W-4s, annualized and divided by your pay periods, the same way payroll software does it.</p></details>
+<h3>Same pay in other states</h3>
+<ol class="cmp" id="cmp"></ol>
+<div class="ai"><b>Want a second opinion?</b> Copy a plain-text summary and paste it into your own AI assistant. Nothing is sent from this page.
+<div class="row"><button type="button" id="copy">Copy summary</button></div><span class="note" id="copy-msg" aria-live="polite"></span>
+<textarea id="copy-text" hidden readonly aria-label="Summary to copy"></textarea></div>
+</section>
+</div>
+
+<section class="narrow prose">
+<h2>What comes out of a Pennsylvania paycheck</h2>
+<ul><li><b>Flat 3.07%</b> on compensation, with no allowances and no standard deduction for withholding.</li><li><b>401(k) and 403(b) deferrals are taxable in Pennsylvania.</b> They lower your federal taxable wages but not your PA wages, so this calculator taxes them at 3.07%. Pre-tax health premiums through a cafeteria plan are treated as excluded here; check your pay stub if yours differ.</li><li><b>Unemployment insurance:</b> employees pay 0.07% of total wages, with no cap.</li><li><b>Local earned income tax is not included.</b> Most Pennsylvania municipalities and school districts charge one, and Philadelphia, Pittsburgh and Scranton charge more. Rates depend on where you live and work, so add yours with the extra deductions field.</li></ul>
+<h2>Questions</h2>
+<dl class="faq"><dt>What is the Pennsylvania state income tax rate?</dt><dd>3.07% of taxable compensation, the same for every income level.</dd><dt>Does a 401(k) reduce Pennsylvania tax?</dt><dd>No. Pennsylvania lists employee contributions to retirement and deferred compensation plans as taxable compensation, so your PA tax is figured on wages before 401(k) deferrals.</dd><dt>Is local tax included?</dt><dd>Not yet. Local earned income taxes vary by municipality. Enter your local tax per paycheck under after-tax deductions to see your real take-home.</dd></dl>
+<h2>What this calculator doesn't include</h2>
+<p>Local income taxes, wage garnishments, employer-specific benefits and bonus withholding (bonuses are often withheld at a flat 22% federal rate). It estimates withholding, not the tax you'll finally owe on your return. For that, the IRS has a free <a href="https://www.irs.gov/individuals/tax-withholding-estimator" rel="noopener">Tax Withholding Estimator</a>.</p>
+<h2>Sources</h2>
+<ul class="src"><li><a href="https://www.irs.gov/publications/p15t" rel="noopener">IRS Publication 15-T (percentage method) and Rev. Procs. 2025-32 and 2026-35</a></li><li><a href="https://www.ssa.gov/oact/cola/cbb.html" rel="noopener">Social Security Administration, contribution and benefit base</a></li><li><a href="https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/employer-withholding" rel="noopener">Pennsylvania Department of Revenue, employer withholding</a></li><li><a href="https://www.pa.gov/en/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation.html" rel="noopener">Pennsylvania PIT Guide, gross compensation</a></li><li><a href="https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding" rel="noopener">Pennsylvania L&amp;I, employee UC withholding</a></li></ul>
+<p class="note">Figures last checked 2026-11-30. Found something that doesn't match your pay stub? Email us and we'll check it against the official tables.</p>
+<h2>Other states</h2>
+<ul class="states"><li><a href="../alaska/">Alaska</a></li><li><a href="../arizona/">Arizona</a></li><li><a href="../california/">California</a></li><li><a href="../florida/">Florida</a></li><li><a href="../illinois/">Illinois</a></li><li><a href="../nevada/">Nevada</a></li><li><a href="../new-hampshire/">New Hampshire</a></li><li><a href="../south-dakota/">South Dakota</a></li><li><a href="../tennessee/">Tennessee</a></li><li><a href="../texas/">Texas</a></li><li><a href="../washington/">Washington</a></li><li><a href="../wyoming/">Wyoming</a></li></ul>
+</section>
+</div>
+
+</main>
+<footer class="site"><div class="wrap">
+<p>Sumpan builds calculators. We are not CPAs, enrolled agents or financial advisers, and nothing on this site is tax, legal or investment advice. Results are estimates from the numbers you enter and the published withholding rules; your employer's payroll system and your tax return can differ.</p>
+<p>Questions or found a mistake? <a href="mailto:f73729@gmail.com">f73729@gmail.com</a> · Tax figures last checked 2026-11-30 · <a href="../../about/">How we check our numbers</a></p>
+<p>© 2026 Sumpan. Plug in your numbers. See what each choice costs.</p>
+</div></footer>
+<script src="../../../assets/en/paycheck-data.js"></script>
+<script src="../../../assets/en/paycheck.js"></script>
+<script src="../../../assets/en/paycheck-ui.js"></script>
+</body>
+</html>

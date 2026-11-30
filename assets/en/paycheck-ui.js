@@ -1,0 +1,182 @@
+(function () {
+  "use strict";
+  var P = window.SumpanPay, DATA = window.SumpanPayData, $ = function (id) { return document.getElementById(id); };
+  var f = $("pf"), KEY = "sumpan-pay-v1", PAGE_STATE = document.body.getAttribute("data-state") || "";
+  var FREQ = { 52: "weekly", 26: "every two weeks", 24: "twice a month", 12: "monthly" };
+  var STATUS = { s: "single", mfj: "married filing jointly", hoh: "head of household" };
+
+  // "$60,000", "60000", "60k" and "1.2m" all work; anything else counts as 0
+  function parse(s) {
+    s = String(s).replace(/[$,\s]/g, "").toLowerCase(); var m = 1;
+    if (/k$/.test(s)) { m = 1e3; s = s.slice(0, -1); } else if (/m$/.test(s)) { m = 1e6; s = s.slice(0, -1); }
+    var v = s === "" ? 0 : Number(s) * m; return isFinite(v) && v > 0 ? Math.min(v, 1e9) : 0;
+  }
+  function bad(s) { s = String(s).trim(); return s !== "" && s !== "0" && parse(s) === 0; }
+  function cents(n) { return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function dollars(n) { return (n < 0 ? "−$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US"); }
+  function radio(name) { var x = f.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ""; }
+  function setRadio(name, v) { var x = f.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (x) x.checked = true; }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+  // state list
+  var codes = Object.keys(DATA.years[DATA.defaultYear].states).sort(function (a, b) {
+    return DATA.years[DATA.defaultYear].states[a].name < DATA.years[DATA.defaultYear].states[b].name ? -1 : 1; });
+  codes.forEach(function (c) { var o = el("option", DATA.years[DATA.defaultYear].states[c].name); o.value = c; f.state.appendChild(o); });
+
+  // restore saved numbers (only in this browser)
+  var FIELDS = ["amount", "hours", "freq", "k401", "health", "after", "credits", "other", "ded", "extra", "caAllow", "caEst", "ilAllow", "ilAllow2", "azPct"];
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
+  if (saved && typeof saved === "object") {
+    FIELDS.forEach(function (k) { if (k !== "freq" && k !== "azPct" && typeof saved[k] === "string" && f[k]) f[k].value = saved[k].slice(0, 20); });
+    var OK = { pay: ["year", "hour"], status: ["s", "mfj", "hoh"], year: ["2026", "2027"] };
+    Object.keys(OK).forEach(function (k) { if (OK[k].indexOf(saved[k]) >= 0) setRadio(k, saved[k]); });
+    ["freq", "azPct"].forEach(function (k) { if ([].some.call(f[k].options, function (o) { return o.value === saved[k]; })) f[k].value = saved[k]; else f[k].selectedIndex = k === "freq" ? 1 : 4; });
+    if (saved.step2) f.step2.checked = true;
+    if (!PAGE_STATE && saved.state && DATA.years[DATA.defaultYear].states[saved.state]) f.state.value = saved.state;
+  }
+  if (PAGE_STATE) f.state.value = PAGE_STATE; else if (!saved || !saved.state) f.state.value = "CA";
+
+  function inputs(over) {
+    var year = +radio("year") || DATA.defaultYear, periods = +f.freq.value, hourly = radio("pay") === "hour";
+    var gross = hourly ? parse(f.amount.value) * Math.min(parse(f.hours.value), 100) * 52 : parse(f.amount.value);
+    if (over && over.gross != null) gross = over.gross;
+    var state = over && over.state || f.state.value;
+    var pct = Math.min(parse(f.k401.value), 100);
+    return {
+      year: year, state: state, periods: periods, status: radio("status") || "s", gross: gross,
+      k401: gross * pct / 100, s125: parse(f.health.value) * periods, afterTax: parse(f.after.value) * periods,
+      w4: { step2: f.step2.checked, credits: parse(f.credits.value), otherIncome: parse(f.other.value), deductions: parse(f.ded.value), extra: parse(f.extra.value) },
+      stateOpt: state === "CA" ? { allow: f.caAllow.value === "" ? null : parse(f.caAllow.value), estDed: parse(f.caEst.value) }
+        : state === "IL" ? { allow: f.ilAllow.value === "" ? null : parse(f.ilAllow.value), allow2: parse(f.ilAllow2.value) }
+        : state === "AZ" ? { pct: +f.azPct.value } : state === "WA" ? { waCaresExempt: f.waEx.checked } : {}
+    };
+  }
+
+  var COLORS = { fed: "var(--bead)", ss: "var(--bead-b)", med: "var(--bead-b)", state: "var(--warn)", x: "var(--muted)" };
+  var last = null;
+
+  function render() {
+    var hourly = radio("pay") === "hour";
+    $("hours-row").hidden = !hourly;
+    $("amount-l").textContent = hourly ? "Hourly wage" : "Annual salary";
+    $("raise-l").textContent = hourly ? "New hourly wage" : "New annual salary";
+    $("raise").placeholder = hourly ? "e.g. 25" : "e.g. 65,000";
+    var big = hourly && parse(f.amount.value) > 1000;
+    $("amount-msg").textContent = big ? "That looks like a yearly salary, not an hourly wage. Switch to Salary above?" : "We couldn't read that number. Try something like 60000 or 60k.";
+    $("amount-msg").hidden = !(big || bad(f.amount.value));
+    var st = f.state.value;
+    $("opt-ca").hidden = st !== "CA"; $("opt-il").hidden = st !== "IL"; $("opt-az").hidden = st !== "AZ"; $("opt-wa").hidden = st !== "WA";
+    var s = {}; FIELDS.forEach(function (k) { s[k] = f[k].value; });
+    s.pay = radio("pay"); s.status = radio("status"); s.year = radio("year"); s.step2 = f.step2.checked; s.waEx = f.waEx.checked; s.state = st;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: nothing saved */ }
+
+    var i = inputs(), r = P.calc(DATA, i), n = r.periods;
+    last = { i: i, r: r };
+    var S = DATA.years[i.year].states[st];
+    $("r-cap").textContent = "Take-home pay, " + FREQ[n] + " · " + S.name + " · " + i.year;
+    if (!r.gross) {
+      $("r-net").textContent = "$0"; $("r-sum").textContent = hourly ? "Enter your hourly wage and hours per week." : "Enter your annual salary.";
+      $("r-bar").replaceChildren(); $("r-rows").replaceChildren(); $("r-notes").replaceChildren(); $("cmp").replaceChildren(); return;
+    }
+    $("r-net").textContent = cents(r.perPeriod);
+    $("r-sum").textContent = dollars(r.net) + " a year after taxes and deductions. Taxes take " +
+      Math.round(r.taxes / r.gross * 100) + "% of your gross pay (" + cents(r.gross / n) + " per paycheck before anything comes out).";
+
+    // stacked bar: what happens to each paycheck dollar
+    var bar = $("r-bar"); bar.replaceChildren();
+    var segs = [{ v: r.net, c: "var(--jade)", t: "Take-home" }].concat(r.lines.filter(function (l) { return l.annual > 0; })
+      .map(function (l) { return { v: l.annual, c: COLORS[l.key], t: l.name }; }));
+    if (r.k401 + r.s125 + r.afterTax > 0) segs.push({ v: r.k401 + r.s125 + r.afterTax, c: "var(--line)", t: "Your deductions" });
+    segs.forEach(function (g) { if (g.v <= 0) return; var d = el("i"); d.style.flexGrow = String(g.v); d.style.background = g.c; d.title = g.t; bar.appendChild(d); });
+
+    var tb = $("r-rows"); tb.replaceChildren();
+    function row(name, a, cls, note) {
+      var tr = el("tr", null, cls || ""), td = el("td", name); if (note) td.appendChild(el("small", note));
+      tr.appendChild(td); tr.appendChild(el("td", cents(a / n), "n")); tr.appendChild(el("td", dollars(a), "n")); tb.appendChild(tr);
+    }
+    row("Gross pay", r.gross, "sum");
+    if (r.k401) row("401(k) / pre-tax retirement", -r.k401);
+    if (r.s125) row("Pre-tax health, dental, vision", -r.s125);
+    r.lines.forEach(function (l) {
+      if (l.none) { var tr = el("tr", null, "muted"); tr.appendChild(el("td", l.name)); var t2 = el("td", "none", "n"); t2.colSpan = 2; tr.appendChild(t2); tb.appendChild(tr); return; }
+      row(l.name, -l.annual, "", l.note);
+    });
+    if (r.afterTax) row("After-tax deductions", -r.afterTax);
+    row("Take-home pay", r.net, "sum");
+
+    var notes = $("r-notes"); notes.replaceChildren();
+    if (r.ssCapHit) notes.appendChild(el("li", "You pass the Social Security wage base (" + dollars(DATA.years[i.year].fica.ssBase) + ") around paycheck " + r.ssCapHit +
+      " of " + n + ". After that, Social Security stops coming out and those paychecks are larger. The figures above are the yearly average."));
+    if (r.ficaWages > DATA.years[i.year].fica.addlThreshold) notes.appendChild(el("li", "Employers withhold an extra 0.9% Medicare on wages over $200,000, whatever your filing status. Your actual Additional Medicare Tax is settled on your tax return."));
+    if (r.stale) notes.appendChild(el("li", r.stale));
+    if (i.w4.step2) notes.appendChild(el("li", "Step 2 checked: this job withholds as if it pays half of the household's standard deduction and brackets. The W-4 instructions say to check the box on the W-4 for each of the two jobs."));
+    if (r.net < 0) notes.appendChild(el("li", "Your deductions and withholding add up to more than your pay. Check the per-paycheck amounts you entered.", "warn"));
+    if (r.k401 > 0 && r.k401 / r.gross > 0.5) notes.appendChild(el("li", "That's a large 401(k) share. The IRS caps how much you can defer each year, and this calculator doesn't apply the cap."));
+    if (DATA.years[i.year].fed.note) notes.appendChild(el("li", DATA.years[i.year].fed.note));
+
+    // calculation steps
+    var steps = $("r-steps"); steps.replaceChildren();
+    function step(t, v) { var tr = el("tr"); tr.appendChild(el("td", t)); tr.appendChild(el("td", typeof v === "number" ? dollars(v) : v)); steps.appendChild(tr); }
+    step("Wages subject to federal income tax (gross minus pre-tax deductions)", r.fedWages);
+    step("Adjusted annual wage after the W-4 adjustment (Pub. 15-T line 1i)", r.fedAdjWage);
+    step("Federal income tax for the year", r.lines[0].annual);
+    step("Wages subject to Social Security and Medicare (401(k) still counts)", r.ficaWages);
+    r.stateSteps.forEach(function (s2) { step(s2[0], s2[1]); });
+
+    // compare across states with the same inputs
+    var cmp = $("cmp"); cmp.replaceChildren();
+    var all = codes.map(function (c) { return { c: c, r: P.calc(DATA, inputs({ state: c })) }; }).sort(function (a, b) { return b.r.net - a.r.net; });
+    all.forEach(function (x) {
+      var li = el("li"), d = x.r.perPeriod - r.perPeriod, Sx = DATA.years[i.year].states[x.c];
+      var a = el("a", Sx.name); a.href = (PAGE_STATE ? "../" : "") + Sx.slug + "/"; li.appendChild(a);
+      li.appendChild(el("span", cents(x.r.perPeriod), "n"));
+      li.appendChild(el("span", x.c === st ? "you" : (Math.abs(d) < 0.005 ? "same" : (d > 0 ? "+" : "") + cents(d)), "d " + (d > 0.005 ? "up" : d < -0.005 ? "down" : "")));
+      if (x.c === st) li.className = "me";
+      cmp.appendChild(li);
+    });
+    whatIf();
+  }
+
+  function whatIf() {
+    if (!last) return;
+    var v = parse($("raise").value), out = $("raise-out");
+    if (!v || !last.r.gross) { out.textContent = ""; return; }
+    var hourly = radio("pay") === "hour", g = hourly ? v * Math.min(parse(f.hours.value), 100) * 52 : v;
+    var r2 = P.calc(DATA, inputs({ gross: g })), d = r2.perPeriod - last.r.perPeriod, dg = (g - last.r.gross) / last.r.periods;
+    out.textContent = "Take-home becomes " + cents(r2.perPeriod) + " per paycheck (" + (d >= 0 ? "+" : "") + cents(d) + "). Of each extra $1 of gross pay you keep about " +
+      (dg ? Math.round(d / dg * 100) : 0) + "¢.";
+  }
+
+  // switching salary <-> hourly converts the amount instead of reading 60,000 as an hourly wage
+  var mode = radio("pay");
+  f.addEventListener("change", function (e) {
+    if (e.target.name !== "pay" || radio("pay") === mode) return;
+    var a = parse(f.amount.value), h = Math.min(parse(f.hours.value), 100) || 40;
+    if (a) f.amount.value = radio("pay") === "hour" ? (Math.round(a / (h * 52) * 100) / 100).toLocaleString("en-US") : Math.round(a * h * 52).toLocaleString("en-US");
+    mode = radio("pay");
+  });
+  f.addEventListener("input", render);
+  f.addEventListener("change", render);
+  f.addEventListener("submit", function (e) { e.preventDefault(); });
+  $("raise").addEventListener("input", whatIf);
+  $("clear").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    f.reset(); f.state.value = PAGE_STATE || "CA"; mode = radio("pay"); $("raise").value = ""; render();
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    $("clear-msg").textContent = "Cleared. Nothing is stored in this browser now.";
+  });
+  $("copy").addEventListener("click", function () {
+    if (!last || !last.r.gross) { $("copy-msg").textContent = "Enter your pay first."; return; }
+    var r = last.r, i = last.i, S = DATA.years[i.year].states[i.state], lines = r.lines.filter(function (l) { return !l.none; })
+      .map(function (l) { return "- " + l.name + ": " + dollars(l.annual) + " a year"; }).join("\n");
+    var txt = "My estimated " + i.year + " paycheck in " + S.name + " (" + STATUS[i.status] + ", paid " + FREQ[i.periods] + "):\n" +
+      "- Gross pay: " + dollars(r.gross) + " a year\n" + (r.k401 ? "- Pre-tax 401(k): " + dollars(r.k401) + "\n" : "") + (r.s125 ? "- Pre-tax health: " + dollars(r.s125) + "\n" : "") +
+      lines + "\n- Take-home: " + cents(r.perPeriod) + " per paycheck\n\nEstimated with the Sumpan paycheck calculator (IRS Pub. 15-T percentage method). " +
+      "Is this a reasonable estimate for my situation, and what could make my real paycheck different?";
+    var done = function () { $("copy-msg").textContent = "Copied. Paste it into your own AI assistant. Nothing was sent anywhere."; };
+    var fail = function () { $("copy-msg").textContent = "Your browser didn't allow copying. The summary is below; select it and copy."; var ta = $("copy-text"); ta.hidden = false; ta.value = txt; ta.select(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fail); else fail();
+  });
+  render();
+})();
