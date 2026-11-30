@@ -84,12 +84,12 @@
       msg.appendChild(el("p", { text: "讀到 " + r.items.length + " 筆，請確認後再加入：" }));
       var ul = el("ul", { className: "preview" }), boxes = [];
       r.items.forEach(function (it) {
-        var cb = el("input", { type: "checkbox", checked: true });
+        var cb = el("input", { type: "checkbox", checked: !it.presumed });
         boxes.push(cb);
         var who = it.among ? it.among.join("、") + " 分" : "全部人分";
         ul.appendChild(el("li", null, [el("label", null, [cb,
           el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
-          el("small", { text: "原文：" + it.text })])]));
+          el("small", { text: (it.presumed ? "沒寫誰付，先當作發話的人付的，確認後再勾選。" : "") + "原文：" + it.text })])]));
       });
       msg.appendChild(ul);
       if (r.added.length) msg.appendChild(el("p", { text: "會新加入成員：" + r.added.join("、") + "。名字打錯的話，取消勾選或加入後在上面移除。" }));
@@ -246,13 +246,13 @@
     if (st.items.length && !window.confirm("載入範例會取代目前的帳目，確定嗎？")) return;
     st = { members: ["小明", "小美", "阿華"], me: "小明", base: "TWD", mode: "equal", weights: {}, rates: { JPY: 0.21 }, items: [] };
     $("paste").value = "小明付 機場巴士 3600 日幣\n小美: 我付了晚餐 燒肉 18000円\n阿華先墊 門票 4500 日幣 (小美、阿華)\n小明付 計程車 2400 台幣"; all();
-    $("paste").focus();
+    $("parse-msg").textContent = ""; $("paste").focus();
   });
   $("tpl-care").addEventListener("click", function () {
     if (st.items.length && !window.confirm("載入範例會取代目前的帳目，確定嗎？")) return;
     st = { members: ["大哥", "二姊", "小弟"], me: "", base: "TWD", mode: "weight", weights: { "大哥": 4, "二姊": 3, "小弟": 3 }, rates: {}, items: [] };
     $("paste").value = "大哥付 看護薪資 20000\n二姊付 長照自付額 2862\n小弟付 醫藥費 1800\n二姊付 尿布與營養品 3200"; all();
-    $("paste").focus();
+    $("parse-msg").textContent = ""; $("paste").focus();
   });
   $("next-month").addEventListener("click", function () {
     if (!window.confirm("清空帳目、保留成員與比例，開始記下一期？記得先複製這期結果。")) return;

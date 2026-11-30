@@ -15,7 +15,7 @@
   // 不認得的幣別：寧可略過，也不要當成台幣
   var CUR_UNKNOWN = /幣|披索|瑞郎|法郎|克朗|盧布|盧比|里拉|盾|加元|紐元|\b(yen|won|peso|baht|rupees?|dollars?|euros?)\b|\d\s*[A-Z]{3}\b/;
   var PAY = "(?:先付了|先付|付了|付款|付|先墊了|先墊|墊了|墊付|墊|出了|出錢|出(?![去來發現門國差])|買單|結帳|刷卡|刷了|刷)";
-  var SKIP = /轉.{0,8}給|轉帳|轉(你|妳|我|他|她)|還(?!有|要|沒|是|在|好|蠻|滿|挺)|借|已轉|請客|請大家|我請|請的|收到|欠|付我|給我|匯給|匯款|補\s*[\d給]|找\s*[^\s\d]{0,6}\s*\d|少\s*\d|你的\s*\d|給\s*[^\s\d]{1,8}\s*\$?\d|\d\s*\S*\s*給\s*[^\s\d]{1,8}\s*$/;
+  var SKIP = /打\s*[\d.]+\s*折|[\d.]\s*折|\+\s*\d+(\.\d+)?\s*(%|％|趴)|轉.{0,8}給|轉帳|轉(你|妳|我|他|她)|還(?!有|要|沒|是|在|好|蠻|滿|挺)|借|已轉|請客|請大家|我請|請的|收到|欠|付我|給我|匯給|匯款|補\s*[\d給]|找\s*[^\s\d]{0,6}\s*\d|少\s*\d|你的\s*\d|給\s*[^\s\d]{1,8}\s*\$?\d|\d\s*\S*\s*給\s*[^\s\d]{1,8}\s*$/;
   var QUESTION = /[嗎？?]\s*$|房間|房號|門牌|集合|地址|座位|航班|班次|要不要|對吧|好不好|多少|幾塊|可以嗎|預算|大概|漲到|漲了|報價|要訂|想訂|一晚\s*\d|一張\s*\d/;
   var PER_HEAD = /每人|一人|一個人|每個人|每位|一位\s*\d|每個\s*\d|單人|人均|平均|\/\s*人|各\s*\d|各付/;
   var ALL = /大家|全部人|所有人|全員|每個人|我們|平分/;
@@ -23,6 +23,11 @@
   var EXCL_PRE = "不含|除了|扣掉|扣除|不算|沒有|不包括|不包含|沒";
   var NEG_END = /(沒|不用|還沒|忘了|應該|該|要|會|想|可以|誰|得|需要|記得)$/;
   var PRONOUN = /你|妳|他|她|誰|自己|店家|老闆|對方|大家|有人|某人/;
+  // 名字後面的副詞（「我也付了」「小明已經付了」）；只有副詞沒有人 → 看不出誰付
+  var ADV_END = /(也|剛剛|剛才|剛|已經|已|有|昨天|昨晚|前天|今天|另外|先|只|都|又|就|總共|一共|一起|全部|現金|用現金|直接)+$/;
+  var FUTURE = /明天|後天|到時候?|等等|等一下|待會|晚點|之後|下次|現場|再|還要|會|要/;
+  // 沒有付款動詞時，這些字代表不是一筆新支出（總數、轉帳回報、退款、代號等）
+  var NOVERB_SKIP = /總共|合計|小計|共計|一共|總計|總額|轉|匯|退|剩|收|代號|車牌|密碼|驗證碼|月台|第\s*\d|帳號|編號|電話|好|喔|哈|嗯|讚|對|ok|\+\s*1/i;
   var TIMEW = /^(是|由|今天|剛剛|剛才|昨天|昨晚|晚上|中午|早上|然後|另外|還有|先)+/;
   // 數量單位：只有不大於 99 的數字接這些字才當數量（「3200 晚餐」是金額，「2 晚」是數量）
   var QTY_UNIT = /^\s*(個人|人份|人|位|杯|張|份|晚|天|夜|期|小時|個|次|碗|瓶|件|台(?!幣)|間|歲|號|樓|折|成|趟|包|盒|罐|顆|公斤|kg|km|公里|分鐘|點|度|樣|道|串|片|本|套)/i;
@@ -125,7 +130,7 @@
     if (cands.length > 1) return fail("一行有好幾個金額，請一行只寫一筆（例如把晚餐和小費分兩行）");
     var amount = cands[0].v, currency = findCurrency(line, base);
     if (!currency) return fail("不認得的幣別，請改成台幣、日幣、韓元、美金等，或手動新增");
-    var known = members.slice(), newNames = [], payer = "", consumed = [];
+    var known = members.slice(), newNames = [], payer = "", consumed = [], presumed = false;
     var noParen = line.replace(/\([^)]*\)/g, " ");
     var meName = speaker || me;
     function who(s) {   // 片語裡的人：已知成員＋「我」
@@ -188,7 +193,10 @@
       if (afterHit.length && afterVerb.replace(/^\s+/, "").indexOf(afterHit[0]) === 0 && /^\s*[^\s\d]{1,8}\s*\$?\d/.test(afterVerb) && !/^\s*\S+\s+\S/.test(afterVerb.split(/\d/)[0])) return fail("看起來是付錢給某人（還款），略過");
       if (helper && !pre) { if (!meName) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」"); payer = meName; }
       else {
-        if (NEG_END.test(pre)) return fail("看起來還沒付或是在討論，略過");
+        if (NEG_END.test(pre) || FUTURE.test(stripNames(pre, known))) return fail("看起來還沒付或是在討論，略過");
+        var preRaw = pre;
+        pre = pre.replace(ADV_END, "").trim();
+        if (preRaw && !pre) return fail("看不出是誰付的，請寫名字，例如「小明付」");
         var hit = namesIn(pre, known);
         if (hit.length + (/(^|[^們])我/.test(stripNames(pre, known)) ? 1 : 0) > 1 || hit.length && /[跟和與及、+]/.test(stripNames(pre, known))) return fail("好像是兩個人一起付的，請拆成兩行，各寫各付多少");
         if (PRONOUN.test(stripNames(pre, known))) return fail("看不出是誰付的，請寫名字，例如「小明付」");
@@ -204,8 +212,10 @@
       var tail = noParen.replace(new RegExp("\\S*(" + EXCL_POST + ").*$"), "").trim();
       var lead = outsideNames.length === 1 && noParen.indexOf(outsideNames[0]) === 0 && /^\s/.test(noParen.slice(outsideNames[0].length));
       if (lead && /^[^\d]{1,20}\s*[\d,.萬千百kK]+\s*[^\s\d]{0,4}(\s|$)/.test(noParen.slice(outsideNames[0].length).trim() + " ")) payer = outsideNames[0];
-      else if (outsideNames.length === 1 && tail.slice(-outsideNames[0].length) === outsideNames[0] && /^[^\d]{1,20}\s*[\d,.萬千百kK]+\s*\S{0,4}\s*\S+$/.test(tail)) payer = outsideNames[0];
-      else if (!outsideNames.length && speaker && /^[^\d]{1,20}[\d,.萬千百kK]+\s*[^\s\d]{0,4}$/.test(tail.replace(new RegExp("(" + EXCL_PRE + ")\\s*\\S*$"), "").trim().replace(/(只有|只算).*$|[^\s\d]*\s*(平?分|一起分|均分)\s*$/, "").trim())) payer = speaker;
+      else if (outsideNames.length === 1 && (tail.match(/(\S+)$/) || [])[1] === outsideNames[0] && /^[^\d]{1,20}\s*[\d,.萬千百kK]+\s*\S{0,4}\s*\S+$/.test(tail)) payer = outsideNames[0];
+      else if (!outsideNames.length && speaker && NOVERB_SKIP.test(noParen)) return fail("看起來是總數、轉帳回報或閒聊，不是新的支出，略過");
+      else if (!outsideNames.length && speaker && !/[^\s\d我,.:萬千百kK$元塊]{2}/.test(noParen.replace(/我們/g, "").replace(/[\d,.]+/g, " "))) return fail("只有金額，看不出買了什麼，略過");
+      else if (!outsideNames.length && speaker && /^[^\d]{1,20}[\d,.萬千百kK]+\s*[^\s\d]{0,4}$/.test(tail.replace(new RegExp("(" + EXCL_PRE + ")\\s*\\S*$"), "").trim().replace(/(只有|只算).*$|[^\s\d]*\s*(平?分|一起分|均分)\s*$/, "").trim())) { payer = speaker; presumed = true; }
       else if (outsideNames.length > 1) return fail("出現好幾個名字，看不出是誰付的，請寫成「小明付 …」");
       else return fail(speaker ? "看起來不像付款訊息；是付款的話請寫「付」，例如「我付了晚餐 3200」" : "看不出是誰付的，請在行首寫名字，例如「小明付」");
     }
@@ -229,7 +239,7 @@
     if (!desc) desc = "支出";
     if (desc.length > 30) desc = desc.slice(0, 30);
     if (among) among = among.slice();
-    return { ok: true, payer: payer, amount: amount, currency: currency, desc: desc, among: among, newNames: newNames };
+    return { ok: true, payer: payer, amount: amount, currency: currency, desc: desc, among: among, newNames: newNames, presumed: presumed };
   }
 
   function parseText(text, members, me, base) {
