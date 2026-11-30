@@ -15,7 +15,7 @@
   // 換年份：月份回到預設、「當年已自提」歸零，避免沿用另一年的數字
   document.querySelectorAll('input[name="year"]').forEach(function (x) { x.addEventListener("change", function () { sel.value = defMonth(+radio("year")); $("prior").value = "0"; }); });
   var salaryTouched = false;
-  $("salary").addEventListener("input", function () { salaryTouched = true; });
+  $("salary").addEventListener("input", function () { salaryTouched = true; this.dataset.touched = "1"; });
   $("wage").addEventListener("input", function () { if (!salaryTouched) $("salary").value = F.num(F.parse($("wage").value) * 13); });
   var last = null;
   function run() {
@@ -35,6 +35,7 @@
     var r = C.calc(inp); last = { inp: inp, r: r };
     if (short) { ["k-month", "k-contrib", "k-ratio", "k-full"].forEach(function (k) { $(k).textContent = "—"; }); $("steps").innerHTML = ""; $("saved").textContent = "—"; $("sum").textContent = "請先把家裡人數填完整（要含你自己）。"; return; }
     $("saved").textContent = "少繳 " + F.money(r.saved);
+    $("saved").dataset.empty = inp.wage ? "" : "1";   // 還沒填月薪
     if (!inp.wage) $("sum").textContent = "先填月薪。";
     else if (r.before.tax === 0) $("sum").textContent = "依你填的數字，不自提的應納稅額已經是 0，自提不會再少繳稅。";
     else $("sum").textContent = "從 " + inp.startMonth + " 月開始自提 " + r.pct + "%，" + inp.year + " 年共自提 " + r.months + " 個月。綜所稅從 " + F.money(r.before.tax) + " 變成 " + F.money(r.after.tax) + "。";
@@ -73,7 +74,7 @@
     // 存檔當年回訪：還原年份與月份。跨年回訪或舊存檔（沒有 savedIn）：用今年預設，已自提歸零，避免算錯月數
     if (s.savedIn === ny || (!s.savedIn && ny < 2027)) { if (s.year) setYear(String(s.year)); if (s.start) sel.value = s.start; }
     else { sel.value = defMonth(+radio("year")); $("prior").value = "0"; }
-    salaryTouched = !!s.touched;
+    salaryTouched = !!s.touched; if (salaryTouched) $("salary").dataset.touched = "1";
   }
   window.SumpanWizard({ change: run });
   run();

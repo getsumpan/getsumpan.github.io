@@ -37,23 +37,40 @@
 <main>
 <div class="wrap">
 <h1>二代健保補充保費一次算</h1>
-<p class="lede">股利、年終、兼職、租金、利息逐筆列入，馬上知道哪幾筆會被扣補充保費、各扣多少、全年合計。數字只存在這台裝置的瀏覽器，不會上傳；按「清除這台裝置的資料」可刪除。</p>
+<p class="lede">把股利、年終、兼職、租金一筆一筆列進來，馬上知道會被扣多少補充保費。資料只存在這台裝置，不會上傳。</p>
 
 <div class="calc">
-<div class="wiz" id="wiz">
-<p class="prog" id="prog"></p><div class="bar"><i id="bar"></i></div>
+<div class="wiz simple" id="wiz">
 
+<section class="q first" data-q="items">
+<h2 class="sr-only">要算的錢</h2>
+<p class="hint">選類別、填金額。一次入帳列一筆（股利配四次就列四筆）。</p>
+<ul class="items" id="items"></ul>
+<div class="adds" id="adds">
+<button type="button" data-t="dividend">＋股利</button><button type="button" data-t="bonus">＋公司獎金</button>
+<button type="button" data-t="parttime">＋兼職薪資</button><button type="button" data-t="pro">＋執行業務／稿費</button>
+<button type="button" data-t="interest">＋利息</button><button type="button" data-t="rent">＋租金</button></div>
+<details class="how"><summary>一次貼上很多筆</summary>
+<p class="note">每行一筆：類別＋金額，例如「股利 25000」「年終 120,000」「租金 30000 公司」。可直接貼券商或記帳軟體的文字，看不懂的行會略過。</p>
+<textarea id="paste" aria-label="貼上多筆"></textarea>
+<button type="button" class="btn ghost" id="paste-go">加進清單</button> <span class="note" id="paste-msg"></span>
+</details>
+</section>
+<section class="q" data-q="bonus">
+<h2>公司獎金要再填這兩格</h2>
+<div class="f"><label for="insured">健保月投保金額<small>薪資單或健保快易通可查；不知道先填月薪</small></label><input id="insured" type="text" inputmode="numeric" value="" placeholder="例如 45,800"></div>
+<div class="f"><label for="prior">今年已經領過的公司獎金<small>不含上方清單裡的；用來累計 4 倍</small></label><input id="prior" type="text" inputmode="numeric" value="0"></div>
+</section>
+<details class="adv" id="nhi-adv"><summary>進階（選填）<small>入帳年份、投保身分、特殊身分</small></summary>
 <section class="q" data-q="year">
-<h2>這些錢是哪一年入帳的？</h2>
-<p class="hint">依「給付當下」的規則。兼職門檻＝當年最低工資：2026 年 29,500 元、2027 年 30,900 元。</p>
+<h2>入帳年份</h2>
 <div class="seg" role="radiogroup" aria-label="給付年度">
 <label><input type="radio" name="year" value="2026" checked><span>2026 年</span></label>
 <label><input type="radio" name="year" value="2027"><span>2027 年</span></label></div>
 </section>
 
 <section class="q" data-q="status">
-<h2>你的健保是在哪裡投保的？</h2>
-<p class="hint">不確定可查「健保快易通」App。大多數上班族選第一個。</p>
+<h2>健保在哪裡投保<small>（預設：在公司投保）</small></h2>
 <div class="opts">
 <label><input type="radio" name="status" value="employee" checked><span>在自己工作的公司、機關或學校投保<small>受僱的上班族、公務員、教職員</small></span></label>
 <label><input type="radio" name="status" value="dependent"><span>依附家人，當眷屬投保</span></label>
@@ -67,39 +84,18 @@
 </section>
 
 <section class="q" data-q="midlow">
-<h2>你有下面這些身分嗎？</h2>
-<p class="hint">中低收入戶、中低收入老人、受生活扶助的弱勢兒少、領身障生活補助、特殊境遇家庭，或健保法第 100 條經濟困難者。<br>有的話：執行業務、股利、利息、租金單筆未達最低工資免扣（需向扣費單位出示證明）。</p>
+<h2>特殊身分</h2>
+<p class="hint">中低收入戶、中低收入老人、弱勢兒少、身障生活補助、特殊境遇家庭、健保法第 100 條經濟困難者。</p>
 <div class="opts"><label><input type="checkbox" id="midlow"><span>有，我是其中一種身分</span></label></div>
 </section>
 
-<section class="q" data-q="bonus">
-<h2>你投保的公司今年有發獎金嗎？</h2>
-<p class="hint">年終、三節、績效獎金、紅利都算。全年累計超過當月投保金額 4 倍的部分才扣。沒有就下一題。</p>
-<div class="f"><label for="insured">健保月投保金額<small>薪資單或健保快易通可查；不知道先填月薪</small></label><input id="insured" type="text" inputmode="numeric" value="" placeholder="例如 45,800"></div>
-<div class="f"><label for="prior">今年已經領過的公司獎金<small>不含下面要列的；用來累計 4 倍</small></label><input id="prior" type="text" inputmode="numeric" value="0"></div>
-</section>
 
-<section class="q" data-q="items">
-<h2>把要算的錢一筆一筆列進來</h2>
-<p class="hint">一次入帳列一筆。股利一年配四次就列四筆（補充保費逐筆判斷）。</p>
-<ul class="items" id="items"></ul>
-<div class="adds" id="adds">
-<button type="button" data-t="dividend">＋股利</button><button type="button" data-t="bonus">＋公司獎金</button>
-<button type="button" data-t="parttime">＋兼職薪資</button><button type="button" data-t="pro">＋執行業務／稿費</button>
-<button type="button" data-t="interest">＋利息</button><button type="button" data-t="rent">＋租金</button></div>
-<details class="how"><summary>一次貼上很多筆</summary>
-<p class="note">每行一筆：類別＋金額，例如「股利 25000」「年終 120,000」「租金 30000 公司」。可直接貼券商或記帳軟體的文字，看不懂的行會略過。</p>
-<textarea id="paste" aria-label="貼上多筆"></textarea>
-<button type="button" class="btn ghost" id="paste-go">加進清單</button> <span class="note" id="paste-msg"></span>
 </details>
-</section>
 
-<div class="qnav"><button type="button" class="btn ghost" id="back">上一題</button><button type="button" class="btn" id="next">下一題</button></div>
-<p class="note"><a href="#" id="showall">一次看全部題目</a></p>
 </div>
 
-<section class="result" aria-label="試算結果">
-<div aria-live="polite"><p class="note" id="res-year">試算結果</p>
+<section class="result" id="res" aria-label="試算結果">
+<div aria-live="polite" data-dock data-dock-zero="這些都不用繳補充保費"><p class="note" id="res-year">試算結果</p>
 <p class="big" id="total">NT$0</p>
 <p class="verdict-sub" id="sum"></p></div>
 <table class="list"><thead><tr><th>這筆錢</th><th class="n">金額</th><th class="n">補充保費</th></tr></thead><tbody id="rows"></tbody></table>
@@ -136,6 +132,7 @@
 <script src="../assets/wizard.js"></script>
 <script src="../assets/nhi.js"></script>
 <script src="../assets/nhi-ui.js"></script>
+<script src="../assets/dock.js"></script>
 <script src="../assets/ios.js"></script>
 </body>
 </html>

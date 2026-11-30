@@ -42,14 +42,20 @@
       })
     };
   }
-  var last = null;
+  var last = null, wz = null;
+  function hasBonus(inp) { return inp.items.some(function (x) { return x.type === "bonus"; }); }
+  function needInsured(inp) { return inp.status === "employee" && !inp.insured && hasBonus(inp); }
   function run() {
     var inp = read(), r = C.calc(inp); last = { inp: inp, r: r };
     if (dirty) { inp.savedIn = new Date().getFullYear(); F.store(KEY, inp); }   // 使用者動過才存，清除後不再寫回預設值
     $("res-year").textContent = "試算結果：" + r.year + " 年入帳";
     $("total").textContent = F.money(r.total);
+    $("total").dataset.empty = inp.items.some(function (x) { return x.amount > 0; }) ? "" : "1";   // 還沒填金額
     var hit = r.rows.filter(function (x) { return x.premium > 0; }).length;
     $("sum").textContent = r.rows.length ? "列了 " + r.rows.length + " 筆，其中 " + hit + " 筆會被扣補充保費。" : "把今年的股利、獎金、兼職或租金加進清單。";
+    // 列了公司獎金卻沒填投保金額：不顯示會誤導的合計，請人填清單下方的欄位
+    if (needInsured(inp)) { $("total").textContent = "—"; $("sum").textContent = "列了公司獎金，請在清單下方填「健保月投保金額」才算得出來。"; }
+    if (wz) wz.refresh();
     $("rows").innerHTML = r.rows.map(function (x) {
       return "<tr><td>" + x.name + "<small>" + x.why.replace(/(\d{4,})/g, function (d) { return F.num(+d); }) + "</small></td><td class=n>" + F.num(x.amount) +
         "</td><td class=n>" + F.num(x.premium) + "</td></tr>";
@@ -75,7 +81,7 @@
     addItem("dividend", 0, false);
     if (new Date().getFullYear() >= 2027) { var y27 = document.querySelector('input[name="year"][value="2027"]'); if (y27) y27.checked = true; }   // 跨年後預設 2027
   }
-  window.SumpanWizard({ skip: function (q) { var st = radio("status"); return (q === "bonus" && st !== "employee") || (q === "midlow" && (st === "low" || st === "none")); }, change: run });
+  wz = window.SumpanWizard({ skip: function (q) { var st = radio("status"); return (q === "bonus" && (st !== "employee" || !hasBonus(read()))) || (q === "midlow" && (st === "low" || st === "none")); }, change: run });
   run();
   $("clear").addEventListener("click", function () {
     try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ }

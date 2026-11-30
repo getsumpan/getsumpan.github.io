@@ -37,32 +37,31 @@
 <main>
 <div class="wrap">
 <h1>股利該合併計稅，還是 28% 分離課稅？</h1>
-<p class="lede">填入薪資、利息和股利，立刻比較兩種報稅方式各要繳多少。資料只在你的瀏覽器計算，不會上傳。</p>
+<p class="lede">填股利和薪水，馬上知道哪種報法比較省。資料不上傳。</p>
 
 <div class="calc">
 <form class="inputs" id="f" novalidate>
-<fieldset>
-<legend>申報戶</legend>
-<div class="f"><label for="year">所得年度<small>115 年度：2027 年 5 月申報</small></label>
-<select id="year" name="year"><option value="115" selected>115 年度</option><option value="114">114 年度</option></select></div>
+<fieldset class="first">
+<legend class="sr-only">基本資料</legend>
+<div class="f"><label for="div">股利所得<small>全年合計（54C 扣繳憑單）</small></label><input id="div" name="div" data-range="3000000,10000" type="text" inputmode="numeric" value="600,000"></div>
+<div class="f"><label for="w1">本人薪資收入</label><input id="w1" name="w1" data-range="3000000,10000" type="text" inputmode="numeric" value="800,000"></div>
 <div class="f"><span id="m-l">有配偶一起申報嗎</span>
 <div class="seg" role="radiogroup" aria-labelledby="m-l">
 <label><input type="radio" name="married" value="0" checked><span>沒有</span></label>
 <label><input type="radio" name="married" value="1"><span>有</span></label></div></div>
+<div class="f" id="w2-row" hidden><label for="w2">配偶薪資收入</label><input id="w2" name="w2" data-range="3000000,10000" type="text" inputmode="numeric" value="0"></div>
+</fieldset>
+<details class="adv"><summary>進階（選填）<small>年度、家人人數、利息（預設 2 萬）、其他所得</small></summary>
+<div class="f"><label for="year">所得年度<small>115 年度：2027 年 5 月申報</small></label>
+<select id="year" name="year"><option value="115" selected>115 年度</option><option value="114">114 年度</option></select></div>
 <div class="f"><label for="n">未滿 70 歲的人數<small>含本人、配偶、受扶養親屬</small></label><input id="n" data-stepper max="20" name="n" type="number" inputmode="numeric" min="0" step="1" value="1"></div>
 <div class="f"><label for="n70">70 歲以上的人數<small>限本人、配偶、直系尊親屬</small></label><input id="n70" data-stepper max="20" name="n70" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
 <div class="f"><label for="kids">其中未成年子女人數<small>未滿 18 歲、由你扶養，已含在上方人數內</small></label><input id="kids" data-stepper max="20" name="kids" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
 <p class="note" id="kids-hint" hidden>子女人數超過可扶養人數，多出的不計。請確認子女已算進「未滿 70 歲的人數」。</p>
 <p class="note" id="heads-hint" hidden>有配偶時，兩欄人數合計至少 2 人（本人＋配偶）。</p>
-</fieldset>
-<fieldset>
-<legend>全年所得（元）</legend>
-<div class="f"><label for="w1">本人薪資收入</label><input id="w1" name="w1" data-range="3000000,10000" type="text" inputmode="numeric" value="800,000"></div>
-<div class="f" id="w2-row" hidden><label for="w2">配偶薪資收入</label><input id="w2" name="w2" data-range="3000000,10000" type="text" inputmode="numeric" value="0"></div>
 <div class="f"><label for="interest">利息所得<small>不含郵局存簿免稅利息</small></label><input id="interest" name="interest" data-range="300000,1000" type="text" inputmode="numeric" value="20,000"></div>
 <div class="f"><label for="other">其他所得<small>租賃、執行業務等淨額</small></label><input id="other" name="other" data-range="1000000,10000" type="text" inputmode="numeric" value="0"></div>
-<div class="f"><label for="div">股利所得<small>54C 扣繳憑單合計；ETF 只填股利部分</small></label><input id="div" name="div" data-range="3000000,10000" type="text" inputmode="numeric" value="600,000"></div>
-</fieldset>
+</details>
 </form>
 
 <section class="result" aria-live="polite" aria-label="試算結果">
@@ -114,6 +113,7 @@
 <script src="../assets/num.js"></script>
 <script src="../assets/calc.js"></script>
 <script src="../assets/ui.js"></script>
+<script src="../assets/dock.js"></script>
 <script src="../assets/ios.js"></script>
 </body>
 </html>
