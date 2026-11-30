@@ -71,6 +71,8 @@
   var hd = document.querySelector("header.site");
   var cur = document.querySelector("nav.main [aria-current]");
   if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
+  var nav = document.querySelector("nav.main");
+  if (nav) { var edge = function () { nav.classList.toggle("end", nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2); }; nav.addEventListener("scroll", edge, { passive: true }); edge(); }
   if (hd) { var on = function () { hd.classList.toggle("scrolled", window.scrollY > 8); }; addEventListener("scroll", on, { passive: true }); on(); }
   if (reduce) return;
   var RE = /\d[\d,]*/g;
