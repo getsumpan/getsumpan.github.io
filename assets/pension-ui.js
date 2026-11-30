@@ -22,12 +22,12 @@
     var married = radio("married") === "1"; $("w2-row").hidden = !married;
     var year = +radio("year") === 2027 ? 2027 : 2026;
     $("y-note").hidden = year !== 2027; $("start-l").textContent = "從 " + year + " 年幾月開始";
-    $("res-year").textContent = "試算結果：" + (year - 1911) + " 年度（" + (year + 1) + " 年 5 月申報）" + (year === 2027 ? "，稅制暫用 115 年度" : "");
+    $("res-year").textContent = "試算結果：" + (year - 1911) + " 年度（" + (year + 1) + " 年 5 月申報）" + (year === 2027 ? "，稅制暫用 115 年度" : "，基本生活費暫用 21.3 萬，待公告");
     var inp = { year: year, wage: F.parse($("wage").value), salary: F.parse($("salary").value), startMonth: +sel.value, pct: +radio("pct"),
       prior: F.parse($("prior").value), married: married, w2: F.parse($("w2").value), n: F.parse($("n").value), n70: F.parse($("n70").value),
       kids: F.parse($("kids").value), interest: F.parse($("interest").value), other: F.parse($("other").value),
       itemized: F.parse($("itemized").value), special: F.parse($("special").value) };
-    var s = {}; IDS.forEach(function (k) { s[k] = $(k).value; }); s.pct = inp.pct; s.year = year; s.start = inp.startMonth; s.married = married; s.touched = salaryTouched;
+    var s = {}; IDS.forEach(function (k) { s[k] = $(k).value; }); s.pct = inp.pct; s.year = year; s.savedIn = ny; s.start = inp.startMonth; s.married = married; s.touched = salaryTouched;
     if (dirty) F.store(KEY, s);   // 使用者動過才存，清除後不再寫回預設值
     var short = inp.n + inp.n70 < (married ? 2 : 1); $("heads-hint").hidden = !short;
     var r = C.calc(inp); last = { inp: inp, r: r };
@@ -57,7 +57,7 @@
   }
   $("copy").addEventListener("click", function () {
     if (!last) return; var r = last.r, i = last.inp;
-    var text = "我用 Sumpan 算盤的試算工具算勞退自提的節稅效果（" + r.taxYear + " 年度" + (r.provisional ? "，稅制暫用 115 年度" : "") + "）：月薪 " + F.num(i.wage) + " 元、全年薪資 " + F.num(i.salary) +
+    var text = "我用 Sumpan 算盤的試算工具算勞退自提的節稅效果（" + r.taxYear + " 年度" + (r.provisional ? "，稅制暫用 115 年度" : "，基本生活費暫用 21.3 萬") + "）：月薪 " + F.num(i.wage) + " 元、全年薪資 " + F.num(i.salary) +
       " 元，從 " + i.startMonth + " 月開始自提 " + r.pct + "%。月提繳工資 " + F.num(r.grade) + " 元，每月自提 " + F.num(r.monthly) + " 元，" + r.year + " 年共 " +
       F.num(r.contrib) + " 元。試算的綜所稅從 " + F.num(r.before.tax) + " 元變成 " + F.num(r.after.tax) + " 元，少繳 " + F.num(r.saved) +
       " 元。\n請解釋這個計算過程，以及勞退自提在稅法上的規定。請不要提供投資買賣建議。";
@@ -68,10 +68,9 @@
     IDS.forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
     var p = document.querySelector('input[name="pct"][value="' + s.pct + '"]'); if (p) p.checked = true;
     var mm = document.querySelector('input[name="married"][value="' + (s.married ? 1 : 0) + '"]'); if (mm) mm.checked = true;
-    // 舊存檔沒有年份＝2026。存的是已經過去的年份時，不還原年份、月份與已自提金額，改用今年的預設，避免算錯月數
-    var sy = String(s.year) === "2027" ? 2027 : 2026;
-    if (sy >= ny || ny < 2027) { setYear(sy); if (s.start) sel.value = s.start; }
-    else $("prior").value = "0";
+    // 存檔當年回訪：還原年份與月份。跨年回訪或舊存檔（沒有 savedIn）：用今年預設，已自提歸零，避免算錯月數
+    if (s.savedIn === ny || (!s.savedIn && ny < 2027)) { if (s.year) setYear(String(s.year)); if (s.start) sel.value = s.start; }
+    else { sel.value = defMonth(+radio("year")); $("prior").value = "0"; }
     salaryTouched = !!s.touched;
   }
   window.SumpanWizard({ change: run });
