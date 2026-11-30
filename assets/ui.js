@@ -68,10 +68,11 @@
   }
   // 手機：結果在畫面外時，底部固定一條小結果列，點了捲到結果（品管 M5）
   var res = document.querySelector("section.result"), bar = document.createElement("button");
-  bar.type = "button"; bar.className = "sticky-res"; bar.setAttribute("aria-label", "看試算結果");
+  bar.type = "button"; bar.className = "sticky-res";
   document.body.appendChild(bar);
   bar.addEventListener("click", function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); });
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { bar.classList.toggle("on", !es[0].isIntersecting && es[0].boundingClientRect.top > 0); }).observe(res);
+  function chk() { var r = res.getBoundingClientRect(); bar.classList.toggle("on", r.top > window.innerHeight); }   // 結果還在下方才顯示
+  window.addEventListener("scroll", chk, { passive: true }); window.addEventListener("resize", chk); setTimeout(chk, 0);
   var run0 = run; run = function () { run0(); bar.textContent = $("verdict").textContent + "　看明細 ↓"; };
   f.addEventListener("input", run);
   f.addEventListener("change", run);

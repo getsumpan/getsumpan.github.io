@@ -55,7 +55,7 @@
     best.kids = kids; best.kidCap = kidCap;
     return best;
   }
-  /* inp: { year 2026|2027（自提的年份，預設 2026）, wage 月薪, salary 全年薪資收入(含年終), startMonth 1–12, pct 1–6, prior 當年已自提, married, w2,
+  /* inp: { year 2026|2027（自提的年份；不認得的年份當 2027）, wage 月薪, salary 全年薪資收入(含年終), startMonth 1–12, pct 1–6, prior 當年已自提, married, w2,
    *        n, n70, kids, interest, other, itemized, special } */
   function calc(inp) {
     var year = yr(inp.year), wage = n(inp.wage), g = grade(wage, year), pct = Math.min(6, Math.max(0, n(inp.pct)));

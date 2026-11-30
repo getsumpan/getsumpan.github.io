@@ -72,11 +72,11 @@
   /* ---- 貼上文字 ---- */
   // 貼上文字 → 先列出讀到的內容給使用者確認，按「加入」才寫進帳目（不會默默加進錯的帳）。
   // 讀到的帳目預覽：按鈕寫出要加入幾筆、幾筆待確認；沒勾的留在清單標黃，不會默默消失
-  function preview(items, added) {
+  function preview(items, added, skipped) {
     var box = el("div", { className: "pv" }), boxes = [];
     function label() {
       var on = boxes.filter(function (b) { return b.checked; }).length, off = boxes.length - on;
-      go.textContent = "加入 " + on + " 筆" + (off ? "（另有 " + off + " 筆待確認）" : "");
+      go.textContent = on ? "加入 " + on + " 筆" + (off ? "（另有 " + off + " 筆待確認）" : "") : "勾選後加入";
       go.disabled = !on;
     }
     box.appendChild(el("p", { text: "讀到 " + items.length + " 筆，請確認後再加入：" }));
@@ -101,9 +101,11 @@
         st.items.push({ desc: it.desc, payer: cleanName(it.payer), amount: it.amount, currency: it.currency, among: it.among ? it.among.map(cleanName) : null }); n++;
       });
       var done = el("p", { text: "已加入 " + n + " 筆。" + (rest.length ? "還有 " + rest.length + " 筆待確認，留在下面：確認後勾選加入，不要的可以不理。" : "") });
-      var next = rest.length ? preview(rest, []) : null;
+      var restNames = added.filter(function (m) { return st.members.indexOf(m) < 0; });
+      var next = rest.length ? preview(rest, restNames, []) : null;
       box.replaceWith(done); if (next) done.insertAdjacentElement("afterend", next);
-      if (!rest.length) $("paste").value = "";
+      // 文字框只留還沒加入的原文（待確認＋沒讀進來的行），再按一次解析也不會重複入帳
+      $("paste").value = rest.map(function (it) { return it.text; }).concat((skipped || []).map(function (x) { return x.text; })).join("\n");
       all();
     });
     box.appendChild(go); label();
@@ -118,7 +120,7 @@
       r.skipped.push({ line: it.line, text: it.text, reason: "付款人名字不能用，請改名" }); return false;
     });
     if (st.members.length + r.added.length > 30) { msg.textContent = "成員最多 30 位，請先移除用不到的名字。"; return; }
-    if (r.items.length) msg.appendChild(preview(r.items, r.added));
+    if (r.items.length) msg.appendChild(preview(r.items, r.added, r.skipped));
     if (r.skipped.length) {
       msg.appendChild(el("p", { text: "有 " + r.skipped.length + " 行沒讀進來：" }));
       var ul2 = el("ul");
