@@ -7,9 +7,22 @@
 
   // "$60,000", "60000", "60k" and "1.2m" all work; anything else counts as 0
   function parse(s) {
-    s = String(s).replace(/[$,\s]/g, "").toLowerCase(); var m = 1;
+    s = String(s).replace(/[$\s]/g, "").toLowerCase(); var m = 1;
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return 0;                   // "85.000" is ambiguous: ask instead of guessing
+    if (s.indexOf(",") >= 0) { if (!/^\d{1,3}(,\d{3})+(\.\d+)?[km]?$/.test(s)) return 0; s = s.replace(/,/g, ""); }
+    if (!/^\d*\.?\d+[km]?$|^\d+\.[km]?$/.test(s)) return 0;
     if (/k$/.test(s)) { m = 1e3; s = s.slice(0, -1); } else if (/m$/.test(s)) { m = 1e6; s = s.slice(0, -1); }
     var v = s === "" ? 0 : Number(s) * m; return isFinite(v) && v > 0 ? Math.min(v, 1e9) : 0;
+  }
+  function int(s) { return Math.min(Math.floor(parse(s)), 99); }
+  var INTS = ["caAllow", "caEst", "ilAllow", "ilAllow2"], NUMS = ["amount", "hours", "k401", "health", "after", "credits", "other", "ded", "extra"];
+  function checkFields() {
+    NUMS.concat(INTS).forEach(function (k) {
+      var v = f[k].value, wrong = bad(v) || (INTS.indexOf(k) >= 0 && String(v).trim() !== "" && !/^\s*\d+\s*$/.test(v)) || (k === "k401" && parse(v) > 100);
+      f[k].setAttribute("aria-invalid", wrong ? "true" : "false");
+    });
+    var any = NUMS.concat(INTS).some(function (k) { return k !== "amount" && f[k].getAttribute("aria-invalid") === "true"; });
+    $("fields-msg").hidden = !any;
   }
   function bad(s) { s = String(s).trim(); return s !== "" && s !== "0" && parse(s) === 0; }
   function cents(n) { return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -33,8 +46,11 @@
     Object.keys(OK).forEach(function (k) { if (OK[k].indexOf(saved[k]) >= 0) setRadio(k, saved[k]); });
     ["freq", "azPct"].forEach(function (k) { if ([].some.call(f[k].options, function (o) { return o.value === saved[k]; })) f[k].value = saved[k]; else f[k].selectedIndex = k === "freq" ? 1 : 4; });
     if (saved.step2) f.step2.checked = true;
+    if (saved.waEx) f.waEx.checked = true;
     if (!PAGE_STATE && saved.state && DATA.years[DATA.defaultYear].states[saved.state]) f.state.value = saved.state;
   }
+  if (["k401", "health", "after", "credits", "other", "ded", "extra", "caEst", "ilAllow2"].some(function (k) { return parse(f[k].value) > 0; }) ||
+      f.step2.checked || f.waEx.checked || f.caAllow.value !== "" || f.ilAllow.value !== "" || f.azPct.value !== "0.02") $("more").open = true;
   if (PAGE_STATE) f.state.value = PAGE_STATE; else if (!saved || !saved.state) f.state.value = "CA";
 
   function inputs(over) {
@@ -47,8 +63,8 @@
       year: year, state: state, periods: periods, status: radio("status") || "s", gross: gross,
       k401: gross * pct / 100, s125: parse(f.health.value) * periods, afterTax: parse(f.after.value) * periods,
       w4: { step2: f.step2.checked, credits: parse(f.credits.value), otherIncome: parse(f.other.value), deductions: parse(f.ded.value), extra: parse(f.extra.value) },
-      stateOpt: state === "CA" ? { allow: f.caAllow.value === "" ? null : parse(f.caAllow.value), estDed: parse(f.caEst.value) }
-        : state === "IL" ? { allow: f.ilAllow.value === "" ? null : parse(f.ilAllow.value), allow2: parse(f.ilAllow2.value) }
+      stateOpt: state === "CA" ? { allow: f.caAllow.value === "" ? null : int(f.caAllow.value), estDed: int(f.caEst.value) }
+        : state === "IL" ? { allow: f.ilAllow.value === "" ? null : int(f.ilAllow.value), allow2: int(f.ilAllow2.value) }
         : state === "AZ" ? { pct: +f.azPct.value } : state === "WA" ? { waCaresExempt: f.waEx.checked } : {}
     };
   }
@@ -65,6 +81,7 @@
     var big = hourly && parse(f.amount.value) > 1000;
     $("amount-msg").textContent = big ? "That looks like a yearly salary, not an hourly wage. Switch to Salary above?" : "We couldn't read that number. Try something like 60000 or 60k.";
     $("amount-msg").hidden = !(big || bad(f.amount.value));
+    checkFields();
     var st = f.state.value;
     $("opt-ca").hidden = st !== "CA"; $("opt-il").hidden = st !== "IL"; $("opt-az").hidden = st !== "AZ"; $("opt-wa").hidden = st !== "WA";
     var s = {}; FIELDS.forEach(function (k) { s[k] = f[k].value; });
@@ -79,9 +96,17 @@
       $("r-net").textContent = "$0"; $("r-sum").textContent = hourly ? "Enter your hourly wage and hours per week." : "Enter your annual salary.";
       $("r-bar").replaceChildren(); $("r-rows").replaceChildren(); $("r-notes").replaceChildren(); $("cmp").replaceChildren(); return;
     }
-    $("r-net").textContent = cents(r.perPeriod);
-    $("r-sum").textContent = dollars(r.net) + " a year after taxes and deductions. Taxes take " +
-      Math.round(r.taxes / r.gross * 100) + "% of your gross pay (" + cents(r.gross / n) + " per paycheck before anything comes out).";
+    var share = r.taxes / r.gross;
+    if (r.early != null) {
+      $("r-cap").textContent = "Take-home pay early in " + i.year + ", " + FREQ[n] + " · " + S.name;
+      $("r-net").textContent = cents(r.early);
+      $("r-sum").textContent = "Later paychecks change once you pass a wage cap (see the notes below). Averaged over the year: " + cents(r.perPeriod) +
+        " per paycheck, " + dollars(r.net) + " a year. Taxes take " + Math.round(share * 100) + "% of your gross pay.";
+    } else {
+      $("r-net").textContent = cents(r.perPeriod);
+      $("r-sum").textContent = dollars(r.net) + " a year after taxes and deductions. " + (share > 1 ? "Taxes and withholding are more than your gross pay." :
+        "Taxes take " + Math.round(share * 100) + "% of your gross pay") + " (" + cents(r.gross / n) + " per paycheck before anything comes out).";
+    }
 
     // stacked bar: what happens to each paycheck dollar
     var bar = $("r-bar"); bar.replaceChildren();
@@ -107,12 +132,16 @@
 
     var notes = $("r-notes"); notes.replaceChildren();
     if (r.ssCapHit) notes.appendChild(el("li", "You pass the Social Security wage base (" + dollars(DATA.years[i.year].fica.ssBase) + ") around paycheck " + r.ssCapHit +
-      " of " + n + ". After that, Social Security stops coming out and those paychecks are larger. The figures above are the yearly average."));
-    if (r.ficaWages > DATA.years[i.year].fica.addlThreshold) notes.appendChild(el("li", "Employers withhold an extra 0.9% Medicare on wages over $200,000, whatever your filing status. Your actual Additional Medicare Tax is settled on your tax return."));
+      " of " + n + ". After that, Social Security stops coming out and those paychecks are larger. The table shows yearly totals."));
+    if (r.ficaWages > DATA.years[i.year].fica.addlThreshold) notes.appendChild(el("li", "Employers withhold an extra 0.9% Medicare on wages over $200,000, regardless of filing status. Your actual Additional Medicare Tax is settled on your tax return."));
     if (r.stale) notes.appendChild(el("li", r.stale));
+    r.lines.forEach(function (l) { if (l.cap) notes.appendChild(el("li", l.name + " applies only to the first " + dollars(l.cap) +
+      " of wages, around paycheck " + Math.ceil(l.cap / (r.gross / n)) + " of " + n + ". The table shows the yearly total; paychecks after that are larger.")); });
+    var lim = DATA.k401Limit[i.year];
+    if (lim && r.k401 > lim) notes.appendChild(el("li", "Your 401(k) amount (" + dollars(r.k401) + ") is above the IRS limit of " + dollars(lim) +
+      " for " + i.year + ". People 50 and older can add catch-up contributions. Your plan will usually stop deferring at the limit."));
     if (i.w4.step2) notes.appendChild(el("li", "Step 2 checked: this job withholds as if it pays half of the household's standard deduction and brackets. The W-4 instructions say to check the box on the W-4 for each of the two jobs."));
     if (r.net < 0) notes.appendChild(el("li", "Your deductions and withholding add up to more than your pay. Check the per-paycheck amounts you entered.", "warn"));
-    if (r.k401 > 0 && r.k401 / r.gross > 0.5) notes.appendChild(el("li", "That's a large 401(k) share. The IRS caps how much you can defer each year, and this calculator doesn't apply the cap."));
     if (DATA.years[i.year].fed.note) notes.appendChild(el("li", DATA.years[i.year].fed.note));
 
     // calculation steps

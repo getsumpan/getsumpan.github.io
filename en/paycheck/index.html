@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../../assets/guard.js"></script>
-<title>Paycheck Calculator 2026–2027: Take-Home Pay by State, No Ads | Sumpan</title>
-<meta name="description" content="Free paycheck calculator for 2026 and 2027: federal, Social Security, Medicare and state taxes, per paycheck and per year. Compare take-home pay across states. No ads, no sign-up, nothing uploaded.">
+<title>Paycheck Calculator 2026–2027 by State | Sumpan</title>
+<meta name="description" content="Free take-home pay calculator for 2026 and 2027: federal, FICA and state deductions per paycheck, compared across states. No ads, no sign-up.">
 <link rel="canonical" href="https://getsumpan.github.io/en/paycheck/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sumpan">
-<meta property="og:title" content="Paycheck Calculator 2026–2027: Take-Home Pay by State, No Ads | Sumpan">
-<meta property="og:description" content="Free paycheck calculator for 2026 and 2027: federal, Social Security, Medicare and state taxes, per paycheck and per year. Compare take-home pay across states. No ads, no sign-up, nothing uploaded.">
+<meta property="og:title" content="Paycheck Calculator 2026–2027 by State | Sumpan">
+<meta property="og:description" content="Free take-home pay calculator for 2026 and 2027: federal, FICA and state deductions per paycheck, compared across states. No ads, no sign-up.">
 <meta property="og:url" content="https://getsumpan.github.io/en/paycheck/">
 <meta property="og:locale" content="en_US">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -33,12 +33,12 @@
 <main id="main">
 <div class="wrap">
 <h1>Paycheck calculator</h1>
-<p class="lede">See what's left of your pay after federal, Social Security, Medicare and state deductions, for paychecks in 2026 or 2027. Three answers get you a result; the rest is optional. No ads, no sign-up, and nothing you type leaves your browser.</p>
+<p class="lede">See what's left of your pay after federal, Social Security, Medicare and state deductions, for paychecks in 2026 or 2027. Answer three questions to get your result; the rest is optional. No ads, no sign-up, and nothing you type leaves your browser.</p>
 <div class="calc">
 <form class="inputs" id="pf" autocomplete="off" novalidate>
 <fieldset><legend>Your pay</legend>
 <div class="f"><label for="state">State you work in</label><select id="state" name="state"></select></div>
-<div class="f"><span id="pay-l">Paid by</span>
+<div class="f"><span id="pay-l">Pay type</span>
 <div class="seg" role="radiogroup" aria-labelledby="pay-l">
 <label><input type="radio" name="pay" value="year" checked><span>Salary</span></label>
 <label><input type="radio" name="pay" value="hour"><span>Hourly</span></label></div></div>
@@ -50,20 +50,20 @@
 <div class="f"><span id="st-l">Filing status on your W-4</span>
 <div class="seg seg3" role="radiogroup" aria-labelledby="st-l">
 <label><input type="radio" name="status" value="s" checked><span>Single</span></label>
-<label><input type="radio" name="status" value="mfj"><span>Married jointly</span></label>
+<label><input type="radio" name="status" value="mfj"><span>Married filing jointly</span></label>
 <label><input type="radio" name="status" value="hoh"><span>Head of household</span></label></div></div>
-<div class="f"><span id="yr-l">Paycheck date<small>The pay date decides the tax year</small></span>
+<div class="f"><span id="yr-l">Tax year<small>Use the year your paycheck is dated</small></span>
 <div class="seg" role="radiogroup" aria-labelledby="yr-l">
 <label><input type="radio" name="year" value="2026" checked><span>2026</span></label>
 <label><input type="radio" name="year" value="2027"><span>2027</span></label></div></div>
 </fieldset>
 
-<details class="how more"><summary>Deductions and W-4 details <span class="note">(optional)</span></summary>
+<details class="how more" id="more"><summary>Deductions and W-4 details <span class="note">(optional)</span></summary>
 <div class="f"><label for="k401">401(k) or 403(b), % of pay<small>Traditional, pre-tax. Roth goes under after-tax.</small></label><input id="k401" name="k401" type="text" inputmode="decimal" maxlength="5" value="0"></div>
 <div class="f"><label for="health">Pre-tax health, dental, vision insurance<small>Per paycheck, from your pay stub. HSA and FSA rules differ by state, so leave them out.</small></label><input id="health" name="health" type="text" inputmode="decimal" maxlength="10" value="0"></div>
 <div class="f"><label for="after">After-tax deductions<small>Per paycheck: Roth 401(k), local tax, union dues</small></label><input id="after" name="after" type="text" inputmode="decimal" maxlength="10" value="0"></div>
 <div class="f"><label for="step2">W-4 Step 2 box checked<small>Two jobs, or both spouses work, and you checked the box</small></label><input id="step2" name="step2" type="checkbox"></div>
-<div class="f"><label for="credits">W-4 Step 3: dependents credit<small>Total dollars per year, e.g. $2,200 per child in 2026</small></label><input id="credits" name="credits" type="text" inputmode="decimal" maxlength="10" value="0"></div>
+<div class="f"><label for="credits">W-4 Step 3: credits for dependents<small>Total dollars per year, e.g. $2,200 per child in 2026</small></label><input id="credits" name="credits" type="text" inputmode="decimal" maxlength="10" value="0"></div>
 <div class="f"><label for="other">W-4 Step 4(a): other income<small>Per year</small></label><input id="other" name="other" type="text" inputmode="decimal" maxlength="12" value="0"></div>
 <div class="f"><label for="ded">W-4 Step 4(b): deductions<small>Per year, e.g. expected tips or overtime deduction</small></label><input id="ded" name="ded" type="text" inputmode="decimal" maxlength="12" value="0"></div>
 <div class="f"><label for="extra">W-4 Step 4(c): extra withholding<small>Per paycheck</small></label><input id="extra" name="extra" type="text" inputmode="decimal" maxlength="10" value="0"></div>
@@ -77,8 +77,9 @@
 <div class="f"><label for="azPct">Arizona Form A-4 rate<small>2.0% if you never filed an A-4</small></label><select id="azPct" name="azPct">
 <option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1.0%</option><option value="0.015">1.5%</option><option value="0.02" selected>2.0%</option><option value="0.025">2.5%</option><option value="0.03">3.0%</option><option value="0.035">3.5%</option></select></div></div>
 <div id="opt-wa" hidden>
-<div class="f"><label for="waEx">I have an approved WA Cares exemption<small>Then the 0.58% premium isn't taken</small></label><input id="waEx" name="waEx" type="checkbox"></div></div>
+<div class="f"><label for="waEx">I have an approved WA Cares exemption<small>Then the 0.58% premium isn't withheld</small></label><input id="waEx" name="waEx" type="checkbox"></div></div>
 </details>
+<p class="note warn" id="fields-msg" hidden>Some fields above couldn't be read and count as 0. Use plain numbers like 150 or 1,500 (whole numbers for allowances).</p>
 <p class="note">Your numbers stay in this browser. <button type="button" class="linkbtn" id="clear">Clear my numbers</button> <span id="clear-msg" aria-live="polite"></span></p>
 <p class="jump"><a class="btn" href="#results">See my take-home ↓</a></p>
 </form>
@@ -114,7 +115,7 @@
 <li><b>Pre-tax deductions:</b> a traditional 401(k) lowers income tax but not Social Security or Medicare. Health, dental and vision premiums through a cafeteria plan lower both.</li>
 <li><b>State taxes:</b> each state's published employer withholding method, plus state payroll premiums such as California SDI or Washington's paid leave.</li>
 </ul>
-<h2>Questions</h2>
+<h2>Common questions</h2>
 <dl class="faq">
 <dt>How accurate is it?</dt><dd>Federal income tax follows the same IRS method payroll software uses, and we check it against rows of the IRS's printed tables. Your real paycheck can still differ: bonuses, benefit changes during the year, local taxes and other deductions all change it.</dd>
 <dt>Is my salary sent anywhere?</dt><dd>No. The calculator runs entirely in your browser. Your numbers are saved only in this browser so they're there next time; the Clear button removes them.</dd>
@@ -122,14 +123,14 @@
 </dl>
 <h2>Sources</h2>
 <ul class="src"><li><a href="https://www.irs.gov/publications/p15t" rel="noopener">IRS Publication 15-T (percentage method) and Rev. Procs. 2025-32 and 2026-35</a></li><li><a href="https://www.ssa.gov/oact/cola/cbb.html" rel="noopener">Social Security Administration, contribution and benefit base</a></li><li><a href="https://edd.ca.gov/siteassets/files/pdf_pub_ctr/26methb.pdf" rel="noopener">California EDD, 2026 Method B withholding schedules</a></li><li><a href="https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/" rel="noopener">California EDD, rates and withholding (SDI)</a></li><li><a href="https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/employer-withholding" rel="noopener">Pennsylvania Department of Revenue, employer withholding</a></li><li><a href="https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding" rel="noopener">Pennsylvania L&amp;I, employee UC withholding</a></li><li><a href="https://tax.illinois.gov/forms/withholding/currentyear/il-700-t-withholding-guide-tables.html" rel="noopener">Illinois Department of Revenue, IL-700-T withholding tables</a></li><li><a href="https://azdor.gov/individual-income-tax-information/withholding-tax-individual" rel="noopener">Arizona Department of Revenue, withholding (Form A-4)</a></li><li><a href="https://esd.wa.gov/about-us/news-release/2026/paid-family-medical-leave-premium-rate-increases-12-2027" rel="noopener">Washington ESD, 2027 Paid Family &amp; Medical Leave premium</a></li><li><a href="https://paidleave.wa.gov/estimate-your-paid-leave-payments/" rel="noopener">Washington Paid Leave, premium estimates (WA Cares 0.58%)</a></li><li><a href="https://labor.alaska.gov/estax/2026-experience-rates.html" rel="noopener">Alaska Department of Labor, 2026 unemployment insurance rates</a></li></ul>
-<p class="note">Figures last checked 2026-11-30.</p>
+<p class="note">Figures last checked November 30, 2026.</p>
 </section>
 </div>
 
 </main>
 <footer class="site"><div class="wrap">
-<p>Sumpan builds calculators. We are not CPAs, enrolled agents or financial advisers, and nothing on this site is tax, legal or investment advice. Results are estimates from the numbers you enter and the published withholding rules; your employer's payroll system and your tax return can differ.</p>
-<p>Questions or found a mistake? <a href="mailto:f73729@gmail.com">f73729@gmail.com</a> · Tax figures last checked 2026-11-30 · <a href="../about/">How we check our numbers</a></p>
+<p>Sumpan builds calculators. We are not CPAs, enrolled agents or financial advisors, and nothing on this site is tax, legal or investment advice. Results are estimates from the numbers you enter and the published withholding rules; your employer's payroll system and your tax return can differ. Sumpan is not affiliated with the IRS or any state agency.</p>
+<p>Questions or found a mistake? <a href="mailto:f73729@gmail.com">f73729@gmail.com</a> · Tax figures last checked November 30, 2026 · <a href="../about/">How we check our numbers</a></p>
 <p>© 2026 Sumpan. Plug in your numbers. See what each choice costs.</p>
 </div></footer>
 <script src="../../assets/en/paycheck-data.js"></script>

@@ -7,7 +7,8 @@
     irs2027: { t: "IRS Rev. Proc. 2026-35 (tax year 2027) and IR-2026-133", u: "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts" },
     p15t: { t: "IRS Publication 15-T, Worksheet 1A (percentage method, 2020 or later Form W-4)", u: "https://www.irs.gov/publications/p15t" },
     ssa: { t: "Social Security wage base $184,500 (2026), $192,300 (2027)", u: "https://www.ssa.gov/oact/cola/cbb.html" },
-    ca: { t: "California EDD, 2026 Method B withholding schedules (DE 44)", u: "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/26methb.pdf" },
+    ca: { t: "California EDD, 2026 Method B withholding schedules", u: "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/26methb.pdf" },
+    ca27: { t: "California EDD, 2027 Method B withholding schedules", u: "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf" },
     caSdi: { t: "California EDD, SDI rate 1.3% (2026), 1.4% (2027), no wage limit", u: "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/" },
     pa: { t: "Pennsylvania Department of Revenue, employer withholding (3.07%)", u: "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/employer-withholding" },
     paUc: { t: "Pennsylvania L&I, employee UC withholding 0.07% of total wages", u: "https://www.pa.gov/agencies/dli/resources/for-employers-and-educators/how-to-file/uc-tax/employee-withholding" },
@@ -26,8 +27,21 @@
 
   function states(y) {
     var y27 = y === 2027;
-    var caTax = {
-      type: "ca", src: "ca",
+    var caTax = y27 ? {
+      type: "ca", src: "ca27",                     // EDD 27methb.pdf, annual payroll period
+      lie: { s: 19528, mfj01: 19528, mfj2: 39056, hoh: 39056 },
+      std: { s: 5900, mfj01: 5900, mfj2: 11800, hoh: 11800 },
+      estDed: 1000, credit: 173.80, defaultAllow: { s: 1, mfj: 2, hoh: 1 },
+      rates: {
+        s: [[0, .011, 0], [11456, .022, 126.02], [27157, .044, 471.44], [42861, .066, 1162.42], [59498, .088, 2260.46], [75197, .1023, 3641.97],
+          [384109, .1133, 35243.67], [460927, .1243, 43947.15], [768213, .1353, 82142.80], [1000000, .1463, 113503.58]],
+        mfj: [[0, .011, 0], [22912, .022, 252.03], [54314, .044, 942.87], [85722, .066, 2324.82], [118996, .088, 4520.90], [150394, .1023, 7283.92],
+          [768218, .1133, 70487.32], [921854, .1243, 87894.28], [1000000, .1353, 97607.83], [1536426, .1463, 170186.27]],
+        hoh: [[0, .011, 0], [22927, .022, 252.20], [54316, .044, 942.76], [70018, .066, 1633.65], [86654, .088, 2731.63], [102356, .1023, 4113.41],
+          [522385, .1133, 47082.38], [626864, .1243, 58919.85], [1000000, .1353, 105300.65], [1034000, .1463, 109900.85]]
+      }
+    } : {
+      type: "ca", src: "ca",                       // EDD 26methb.pdf, annual payroll period
       lie: { s: 18896, mfj01: 18896, mfj2: 37791, hoh: 37791 },
       std: { s: 5706, mfj01: 5706, mfj2: 11412, hoh: 11412 },
       estDed: 1000, credit: 168.30, defaultAllow: { s: 1, mfj: 2, hoh: 1 },
@@ -45,15 +59,14 @@
         stale: y27 ? "Alaska has not published its 2027 wage base yet, so the 2026 base ($54,200) is used." : null }),
       AZ: { name: "Arizona", abbr: "AZ", slug: "arizona", tax: { type: "pct", defaultPct: .02, choices: [0, .005, .01, .015, .02, .025, .03, .035] }, payroll: [], src: ["az"] },
       CA: { name: "California", abbr: "CA", slug: "california", tax: caTax,
-        payroll: [{ name: "California SDI (" + (y27 ? "1.4" : "1.3") + "%)", rate: y27 ? .014 : .013, src: "caSdi" }], src: ["ca", "caSdi"],
-        stale: y27 ? "California publishes its 2027 income tax withholding schedules in December. Until then this uses the 2026 schedules (SDI already uses the 2027 rate of 1.4%)." : null },
+        payroll: [{ name: "California SDI (" + (y27 ? "1.4" : "1.3") + "%)", rate: y27 ? .014 : .013, src: "caSdi" }], src: [y27 ? "ca27" : "ca", "caSdi"] },
       FL: noTax("Florida", "FL", "florida"),
       IL: { name: "Illinois", abbr: "IL", slug: "illinois", tax: { type: "flat", rate: .0495, allowance: 2925, allowance2: 1000, defaultAllow: { s: 1, mfj: 2, hoh: 1 } }, payroll: [], src: ["il"],
         stale: y27 ? "Illinois has not published its 2027 exemption amount yet, so the 2026 amount ($2,925) is used." : null },
       NV: noTax("Nevada", "NV", "nevada"),
       NH: noTax("New Hampshire", "NH", "new-hampshire"),
       PA: { name: "Pennsylvania", abbr: "PA", slug: "pennsylvania", tax: { type: "flat", rate: .0307, k401Taxable: true },
-        payroll: [{ name: "PA unemployment insurance (0.07%)", rate: .0007, src: "paUc" }], src: ["pa", "paUc"] },
+        payroll: [{ name: "PA unemployment insurance (0.07%)", rate: .0007, base: "gross", src: "paUc" }], src: ["pa", "paUc"] },
       SD: noTax("South Dakota", "SD", "south-dakota"),
       TN: noTax("Tennessee", "TN", "tennessee"),
       TX: noTax("Texas", "TX", "texas"),
@@ -66,6 +79,7 @@
 
   var DATA = {
     sources: SOURCES,
+    k401Limit: { 2026: 24500, 2027: 25500 },     // IRS IR-2025-111, IR-2026-136 (before catch-up contributions)
     defaultYear: 2026,
     years: {
       2026: {

@@ -26,4 +26,9 @@
 .warn{color:var(--warn)}.notes li.warn{color:var(--warn);font-weight:700}
 .whatif .wl{margin:0}
 #copy-text{width:100%;min-height:120px;font:inherit;font-size:14px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-@media (min-width:821px){.result{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+
+
+/* desktop: give the main controls room (three-way status needs ~210px) */
+@media (min-width:421px){.inputs fieldset .f{grid-template-columns:1fr 230px}.inputs fieldset .f:has(.seg3){grid-template-columns:1fr}}
+.f input[aria-invalid=true]{border-color:var(--warn);border-width:2px}
+table.ex caption{text-align:left;font-size:14px;color:var(--muted);padding-bottom:4px}

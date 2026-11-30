@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../../../assets/guard.js"></script>
-<title>California Paycheck Calculator 2026–2027: Take-Home Pay After Taxes | Sumpan</title>
-<meta name="description" content="Free California paycheck calculator for 2026 and 2027. See federal, Social Security, Medicare and California deductions per paycheck, and compare with other states. No ads, no sign-up; your numbers stay in your browser.">
+<title>California Paycheck Calculator 2026–2027 | Sumpan</title>
+<meta name="description" content="Free California take-home pay calculator for 2026 and 2027: federal, FICA and state deductions per paycheck. No ads, no sign-up, nothing uploaded.">
 <link rel="canonical" href="https://getsumpan.github.io/en/paycheck/california/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sumpan">
-<meta property="og:title" content="California Paycheck Calculator 2026–2027: Take-Home Pay After Taxes | Sumpan">
-<meta property="og:description" content="Free California paycheck calculator for 2026 and 2027. See federal, Social Security, Medicare and California deductions per paycheck, and compare with other states. No ads, no sign-up; your numbers stay in your browser.">
+<meta property="og:title" content="California Paycheck Calculator 2026–2027 | Sumpan">
+<meta property="og:description" content="Free California take-home pay calculator for 2026 and 2027: federal, FICA and state deductions per paycheck. No ads, no sign-up, nothing uploaded.">
 <meta property="og:url" content="https://getsumpan.github.io/en/paycheck/california/">
 <meta property="og:locale" content="en_US">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@700&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="../../../assets/style.css">
 <link rel="stylesheet" href="../../../assets/en/en.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "California paycheck calculator", "url": "https://getsumpan.github.io/en/paycheck/california/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "en-US", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much is taken out of a paycheck in California?", "acceptedAnswer": {"@type": "Answer", "text": "For a single filer earning $60,000 a year with standard W-4 and DE 4 settings, roughly $5,020 goes to federal income tax, $4,590 to Social Security and Medicare, about $1,803 to California income tax and $780 to SDI in 2026. Use the calculator above for your own numbers."}}, {"@type": "Question", "name": "Does a 401(k) lower California tax?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Traditional 401(k) deferrals reduce wages subject to California income tax, the same as for federal income tax. They don't reduce Social Security, Medicare or SDI."}}, {"@type": "Question", "name": "Why is California SDI higher than last year?", "acceptedAnswer": {"@type": "Answer", "text": "The EDD sets the rate each year. It is 1.3% for 2026 and 1.4% for 2027, applied to all wages with no annual maximum."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "California paycheck calculator", "url": "https://getsumpan.github.io/en/paycheck/california/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "en-US", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much is taken out of a paycheck in California?", "acceptedAnswer": {"@type": "Answer", "text": "For a single filer earning $60,000 a year with a standard W-4 and 1 DE 4 allowance, roughly $5,020 goes to federal income tax, $4,590 to Social Security and Medicare, about $1,803 to California income tax and $780 to SDI in 2026. Use the calculator above for your own numbers."}}, {"@type": "Question", "name": "Does a 401(k) lower California tax?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Traditional 401(k) deferrals reduce wages subject to California income tax, the same as for federal income tax. They don't reduce Social Security, Medicare or SDI."}}, {"@type": "Question", "name": "Why is California SDI higher than last year?", "acceptedAnswer": {"@type": "Answer", "text": "The EDD sets the rate each year. It is 1.3% for 2026 and 1.4% for 2027, applied to all wages with no annual maximum."}}]}]}</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0af7157a9fa9472f82d9f82ff28b09f7"}'></script>
 </head>
 <body data-state="CA">
@@ -34,12 +34,12 @@
 <div class="wrap">
 <p class="crumbs"><a href="../">Paycheck calculators</a> › California</p>
 <h1>California paycheck calculator</h1>
-<p class="lede">California takes two things from every paycheck on top of federal taxes: state income tax, withheld under the EDD's Method B schedules, and State Disability Insurance (SDI). Enter your pay to see your take-home for 2026 or 2027, per paycheck and per year.</p>
+<p class="lede">On top of federal taxes, California takes two things from your paycheck: state income tax and State Disability Insurance (SDI). Enter your pay to see your take-home for 2026 or 2027.</p>
 <div class="calc">
 <form class="inputs" id="pf" autocomplete="off" novalidate>
 <fieldset><legend>Your pay</legend>
 <div class="f"><label for="state">State you work in</label><select id="state" name="state"></select></div>
-<div class="f"><span id="pay-l">Paid by</span>
+<div class="f"><span id="pay-l">Pay type</span>
 <div class="seg" role="radiogroup" aria-labelledby="pay-l">
 <label><input type="radio" name="pay" value="year" checked><span>Salary</span></label>
 <label><input type="radio" name="pay" value="hour"><span>Hourly</span></label></div></div>
@@ -51,20 +51,20 @@
 <div class="f"><span id="st-l">Filing status on your W-4</span>
 <div class="seg seg3" role="radiogroup" aria-labelledby="st-l">
 <label><input type="radio" name="status" value="s" checked><span>Single</span></label>
-<label><input type="radio" name="status" value="mfj"><span>Married jointly</span></label>
+<label><input type="radio" name="status" value="mfj"><span>Married filing jointly</span></label>
 <label><input type="radio" name="status" value="hoh"><span>Head of household</span></label></div></div>
-<div class="f"><span id="yr-l">Paycheck date<small>The pay date decides the tax year</small></span>
+<div class="f"><span id="yr-l">Tax year<small>Use the year your paycheck is dated</small></span>
 <div class="seg" role="radiogroup" aria-labelledby="yr-l">
 <label><input type="radio" name="year" value="2026" checked><span>2026</span></label>
 <label><input type="radio" name="year" value="2027"><span>2027</span></label></div></div>
 </fieldset>
 
-<details class="how more"><summary>Deductions and W-4 details <span class="note">(optional)</span></summary>
+<details class="how more" id="more"><summary>Deductions and W-4 details <span class="note">(optional)</span></summary>
 <div class="f"><label for="k401">401(k) or 403(b), % of pay<small>Traditional, pre-tax. Roth goes under after-tax.</small></label><input id="k401" name="k401" type="text" inputmode="decimal" maxlength="5" value="0"></div>
 <div class="f"><label for="health">Pre-tax health, dental, vision insurance<small>Per paycheck, from your pay stub. HSA and FSA rules differ by state, so leave them out.</small></label><input id="health" name="health" type="text" inputmode="decimal" maxlength="10" value="0"></div>
 <div class="f"><label for="after">After-tax deductions<small>Per paycheck: Roth 401(k), local tax, union dues</small></label><input id="after" name="after" type="text" inputmode="decimal" maxlength="10" value="0"></div>
 <div class="f"><label for="step2">W-4 Step 2 box checked<small>Two jobs, or both spouses work, and you checked the box</small></label><input id="step2" name="step2" type="checkbox"></div>
-<div class="f"><label for="credits">W-4 Step 3: dependents credit<small>Total dollars per year, e.g. $2,200 per child in 2026</small></label><input id="credits" name="credits" type="text" inputmode="decimal" maxlength="10" value="0"></div>
+<div class="f"><label for="credits">W-4 Step 3: credits for dependents<small>Total dollars per year, e.g. $2,200 per child in 2026</small></label><input id="credits" name="credits" type="text" inputmode="decimal" maxlength="10" value="0"></div>
 <div class="f"><label for="other">W-4 Step 4(a): other income<small>Per year</small></label><input id="other" name="other" type="text" inputmode="decimal" maxlength="12" value="0"></div>
 <div class="f"><label for="ded">W-4 Step 4(b): deductions<small>Per year, e.g. expected tips or overtime deduction</small></label><input id="ded" name="ded" type="text" inputmode="decimal" maxlength="12" value="0"></div>
 <div class="f"><label for="extra">W-4 Step 4(c): extra withholding<small>Per paycheck</small></label><input id="extra" name="extra" type="text" inputmode="decimal" maxlength="10" value="0"></div>
@@ -78,8 +78,9 @@
 <div class="f"><label for="azPct">Arizona Form A-4 rate<small>2.0% if you never filed an A-4</small></label><select id="azPct" name="azPct">
 <option value="0">0%</option><option value="0.005">0.5%</option><option value="0.01">1.0%</option><option value="0.015">1.5%</option><option value="0.02" selected>2.0%</option><option value="0.025">2.5%</option><option value="0.03">3.0%</option><option value="0.035">3.5%</option></select></div></div>
 <div id="opt-wa" hidden>
-<div class="f"><label for="waEx">I have an approved WA Cares exemption<small>Then the 0.58% premium isn't taken</small></label><input id="waEx" name="waEx" type="checkbox"></div></div>
+<div class="f"><label for="waEx">I have an approved WA Cares exemption<small>Then the 0.58% premium isn't withheld</small></label><input id="waEx" name="waEx" type="checkbox"></div></div>
 </details>
+<p class="note warn" id="fields-msg" hidden>Some fields above couldn't be read and count as 0. Use plain numbers like 150 or 1,500 (whole numbers for allowances).</p>
 <p class="note">Your numbers stay in this browser. <button type="button" class="linkbtn" id="clear">Clear my numbers</button> <span id="clear-msg" aria-live="polite"></span></p>
 <p class="jump"><a class="btn" href="#results">See my take-home ↓</a></p>
 </form>
@@ -105,14 +106,22 @@
 
 <section class="narrow prose">
 <h2>What comes out of a California paycheck</h2>
-<ul><li><b>State income tax</b> is withheld at rates from 1.1% to 14.63% (the highest rates include California's 1% Mental Health Services Tax on income over $1 million). Each DE 4 allowance cuts withholding by $168.30 a year.</li><li><b>SDI</b> is 1.3% of wages in 2026 and 1.4% in 2027, and since 2024 there is no wage cap. 401(k) contributions do not reduce it.</li><li><b>Low-income exemption:</b> if your annual wages are $18,896 or less (single), or $37,791 or less (head of household, or married with 2+ allowances), no California income tax is withheld.</li><li>No California city charges a local income tax on wages.</li></ul>
-<h2>Questions</h2>
-<dl class="faq"><dt>How much is taken out of a paycheck in California?</dt><dd>For a single filer earning $60,000 a year with standard W-4 and DE 4 settings, roughly $5,020 goes to federal income tax, $4,590 to Social Security and Medicare, about $1,803 to California income tax and $780 to SDI in 2026. Use the calculator above for your own numbers.</dd><dt>Does a 401(k) lower California tax?</dt><dd>Yes. Traditional 401(k) deferrals reduce wages subject to California income tax, the same as for federal income tax. They don&#x27;t reduce Social Security, Medicare or SDI.</dd><dt>Why is California SDI higher than last year?</dt><dd>The EDD sets the rate each year. It is 1.3% for 2026 and 1.4% for 2027, applied to all wages with no annual maximum.</dd></dl>
+<ul><li><b>State income tax</b> is withheld at rates from 1.1% to 14.63% (the highest rates include California's 1% Mental Health Services Tax on income over $1 million). Each DE 4 allowance cuts withholding by $168.30 a year in 2026 and $173.80 in 2027.</li><li><b>SDI</b> is 1.3% of wages in 2026 and 1.4% in 2027, and since 2024 there is no wage cap. 401(k) contributions do not reduce it.</li><li><b>Low-income exemption:</b> no California income tax is withheld if your yearly wages are at or below $18,896 (2026) or $19,528 (2027) if single, or $37,791 (2026) or $39,056 (2027) if head of household or married with 2+ allowances.</li><li>No California city charges a local income tax on wages.</li></ul>
+<h2>Take-home pay at common salaries</h2>
+<table class="list ex"><caption>2027 paychecks, single filer, standard W-4, paid every two weeks, no other deductions</caption><thead><tr><th>Salary</th><th class="n">Per paycheck</th><th class="n">Per year</th><th class="n">Taken out</th></tr></thead><tbody><tr><td>$40,000</td><td class="n">$1,277.88</td><td class="n">$33,225</td><td class="n">16.9%</td></tr><tr><td>$60,000</td><td class="n">$1,841.84</td><td class="n">$47,888</td><td class="n">20.2%</td></tr><tr><td>$80,000</td><td class="n">$2,342.26</td><td class="n">$60,899</td><td class="n">23.9%</td></tr><tr><td>$100,000</td><td class="n">$2,794.56</td><td class="n">$72,658</td><td class="n">27.3%</td></tr><tr><td>$150,000</td><td class="n">$3,905.12</td><td class="n">$101,533</td><td class="n">32.3%</td></tr></tbody></table>
+<h2>Common questions</h2>
+<dl class="faq"><dt>How much is taken out of a paycheck in California?</dt><dd>For a single filer earning $60,000 a year with a standard W-4 and 1 DE 4 allowance, roughly $5,020 goes to federal income tax, $4,590 to Social Security and Medicare, about $1,803 to California income tax and $780 to SDI in 2026. Use the calculator above for your own numbers.</dd><dt>Does a 401(k) lower California tax?</dt><dd>Yes. Traditional 401(k) deferrals reduce wages subject to California income tax, the same as for federal income tax. They don&#x27;t reduce Social Security, Medicare or SDI.</dd><dt>Why is California SDI higher than last year?</dt><dd>The EDD sets the rate each year. It is 1.3% for 2026 and 1.4% for 2027, applied to all wages with no annual maximum.</dd></dl>
 <h2>What this calculator doesn't include</h2>
-<p>Local income taxes, wage garnishments, employer-specific benefits and bonus withholding (bonuses are often withheld at a flat 22% federal rate). It estimates withholding, not the tax you'll finally owe on your return. For that, the IRS has a free <a href="https://www.irs.gov/individuals/tax-withholding-estimator" rel="noopener">Tax Withholding Estimator</a>.</p>
+<ul>
+<li>Local income taxes</li>
+<li>Bonus withholding (bonuses are often withheld at a flat 22% federal rate)</li>
+<li>Wage garnishments and employer-specific benefits</li>
+<li>Forms W-4 from before 2020</li>
+</ul>
+<p>It estimates withholding, not the tax you'll owe on your return. For that, use the IRS's free <a href="https://www.irs.gov/individuals/tax-withholding-estimator" rel="noopener">Tax Withholding Estimator</a>.</p>
 <h2>Sources</h2>
-<ul class="src"><li><a href="https://www.irs.gov/publications/p15t" rel="noopener">IRS Publication 15-T (percentage method) and Rev. Procs. 2025-32 and 2026-35</a></li><li><a href="https://www.ssa.gov/oact/cola/cbb.html" rel="noopener">Social Security Administration, contribution and benefit base</a></li><li><a href="https://edd.ca.gov/siteassets/files/pdf_pub_ctr/26methb.pdf" rel="noopener">California EDD, 2026 Method B withholding schedules</a></li><li><a href="https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/" rel="noopener">California EDD, rates and withholding (SDI)</a></li></ul>
-<p class="note">Figures last checked 2026-11-30. Found something that doesn't match your pay stub? Email us and we'll check it against the official tables.</p>
+<ul class="src"><li><a href="https://www.irs.gov/publications/p15t" rel="noopener">IRS Publication 15-T (percentage method) and Rev. Procs. 2025-32 and 2026-35</a></li><li><a href="https://www.ssa.gov/oact/cola/cbb.html" rel="noopener">Social Security Administration, contribution and benefit base</a></li><li><a href="https://edd.ca.gov/siteassets/files/pdf_pub_ctr/26methb.pdf" rel="noopener">California EDD, 2026 Method B withholding schedules</a></li><li><a href="https://edd.ca.gov/siteassets/files/pdf_pub_ctr/27methb.pdf" rel="noopener">California EDD, 2027 Method B withholding schedules</a></li><li><a href="https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/" rel="noopener">California EDD, rates and withholding (SDI)</a></li></ul>
+<p class="note">Figures last checked November 30, 2026. Found something that doesn't match your pay stub? Email us and we'll check it against the official tables.</p>
 <h2>Other states</h2>
 <ul class="states"><li><a href="../alaska/">Alaska</a></li><li><a href="../arizona/">Arizona</a></li><li><a href="../florida/">Florida</a></li><li><a href="../illinois/">Illinois</a></li><li><a href="../nevada/">Nevada</a></li><li><a href="../new-hampshire/">New Hampshire</a></li><li><a href="../pennsylvania/">Pennsylvania</a></li><li><a href="../south-dakota/">South Dakota</a></li><li><a href="../tennessee/">Tennessee</a></li><li><a href="../texas/">Texas</a></li><li><a href="../washington/">Washington</a></li><li><a href="../wyoming/">Wyoming</a></li></ul>
 </section>
@@ -120,8 +129,8 @@
 
 </main>
 <footer class="site"><div class="wrap">
-<p>Sumpan builds calculators. We are not CPAs, enrolled agents or financial advisers, and nothing on this site is tax, legal or investment advice. Results are estimates from the numbers you enter and the published withholding rules; your employer's payroll system and your tax return can differ.</p>
-<p>Questions or found a mistake? <a href="mailto:f73729@gmail.com">f73729@gmail.com</a> · Tax figures last checked 2026-11-30 · <a href="../../about/">How we check our numbers</a></p>
+<p>Sumpan builds calculators. We are not CPAs, enrolled agents or financial advisors, and nothing on this site is tax, legal or investment advice. Results are estimates from the numbers you enter and the published withholding rules; your employer's payroll system and your tax return can differ. Sumpan is not affiliated with the IRS or any state agency.</p>
+<p>Questions or found a mistake? <a href="mailto:f73729@gmail.com">f73729@gmail.com</a> · Tax figures last checked November 30, 2026 · <a href="../../about/">How we check our numbers</a></p>
 <p>© 2026 Sumpan. Plug in your numbers. See what each choice costs.</p>
 </div></footer>
 <script src="../../../assets/en/paycheck-data.js"></script>

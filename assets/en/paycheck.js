@@ -86,13 +86,12 @@
 
   function payrollExtras(S, D, w, opt) {
     return (S.payroll || []).filter(function (p) { return !(p.exemptOpt && opt[p.exemptOpt]); }).map(function (p) {
-      var base = p.base === "gross" ? w.gross : p.base === "noK401" ? w.gross - w.s125 - w.k401 : w.gross - w.s125;
-      if (p.cap === "ss") base = Math.min(base, D.fica.ssBase);
-      else if (p.cap) base = Math.min(base, p.cap);
+      var full = p.base === "gross" ? w.gross : p.base === "noK401" ? w.gross - w.s125 - w.k401 : w.gross - w.s125;
+      var cap = p.cap === "ss" ? D.fica.ssBase : p.cap || 0, base = cap ? Math.min(full, cap) : full;
       var amt = base * p.rate;
       if (p.max != null) amt = Math.min(amt, p.max);
       if (p.weekly != null) amt = Math.min(amt, p.weekly * 52);
-      return { name: p.name, annual: amt, note: p.note || "" };
+      return { name: p.name, annual: amt, note: p.note || "", uncapped: full * p.rate, cap: cap && full > cap ? cap : 0 };
     });
   }
 
@@ -120,10 +119,15 @@
       { key: "med", name: "Medicare (1.45%" + (ficaWages > D.fica.addlThreshold ? " + 0.9%" : "") + ")", annual: med },
       { key: "state", name: S.name + " income tax", annual: stateAnnual, none: !S.tax || S.tax.type === "none" }
     ];
-    extras.forEach(function (e) { lines.push({ key: "x", name: e.name, annual: e.annual, note: e.note }); });
+    extras.forEach(function (e) { lines.push({ key: "x", name: e.name, annual: e.annual, note: e.note, cap: e.cap }); });
     var taxes = lines.reduce(function (a, l) { return a + l.annual; }, 0);
     var net = gross - k401 - s125 - after - taxes;
+    // A paycheck early in the year, before any wage cap is reached and before the extra 0.9% Medicare starts
+    var capped = ficaWages > D.fica.ssBase || ficaWages > D.fica.addlThreshold || extras.some(function (e) { return e.cap; });
+    var early = (gross - k401 - s125 - after - fed.annual - stateAnnual - ficaWages * (D.fica.ss + D.fica.med) -
+      extras.reduce(function (a, e) { return a + e.uncapped; }, 0)) / n;
     return {
+      early: capped ? early : null,
       gross: gross, periods: n, k401: k401, s125: s125, afterTax: after,
       fedWages: fedWages, ficaWages: ficaWages, fedAdjWage: fed.adjWage,
       lines: lines, taxes: taxes, net: net, perPeriod: net / n,
