@@ -37,24 +37,23 @@
 <main>
 <div class="wrap">
 <h1>長照補助試算：爸媽每月能用多少、自己要付多少</h1>
-<p class="lede">選長照等級、家裡身分和住哪裡，馬上算出長照四包錢的額度和家裡自付多少。</p>
-<ul class="lede-list"><li>照顧服務、交通接送、輔具與居家無障礙、喘息服務一次算</li><li>有請外籍看護的家庭也算得出來</li><li>資料只在你的瀏覽器計算，不會上傳</li></ul>
+<p class="lede">選長照等級、家裡身分和縣市，馬上看到每月補助和自付多少。資料不上傳。</p>
 
 <div class="calc">
 <form class="inputs" id="f" autocomplete="off">
-<fieldset><legend>長輩的狀況</legend>
-<div class="f"><label for="level">長照需要等級<small>照管專員評估後的「CMS 等級」；未評估可先試選</small></label>
+<fieldset><legend class="sr-only">長輩的狀況</legend>
+<div class="f"><label for="level">長照需要等級<small>CMS 等級；還沒評估可先試選</small></label>
 <select id="level"><option value="2">第 2 級</option><option value="3">第 3 級</option><option value="4" selected>第 4 級</option><option value="5">第 5 級</option><option value="6">第 6 級</option><option value="7">第 7 級</option><option value="8">第 8 級</option></select></div>
 <div class="f"><label for="cls">家裡的身分<small>決定部分負擔比率</small></label>
 <select id="cls"><option value="3" selected>一般戶</option><option value="2">領中低收入老人生活津貼（半額）或身心障礙者生活補助</option><option value="1">低收入戶、中低收入戶，或領中低收入老人生活津貼（全額）</option></select></div>
 <div class="f"><label for="county">住在哪個縣市</label><select id="county"></select></div>
 <div class="f" id="town-row"><label for="town">鄉鎮市區<small>部分山區、偏遠鄉鎮的交通接送額度比較高</small></label><select id="town"></select></div>
+</fieldset>
+<details class="adv"><summary>進階（選填）<small>外籍看護、輔具組別、實際使用金額</small></summary>
 <div class="f"><label for="foreign">家裡有請外籍看護（或家庭幫傭）嗎</label><select id="foreign"><option value="0" selected>沒有</option><option value="1">有</option></select></div>
 <div class="f"><label for="aids">輔具與居家無障礙申請哪一組<small>2026 年 7 月 1 日起可選第二組（額度較高，限特定項目）</small></label>
 <select id="aids"><option value="g1" selected>第一組（3 年 4 萬）</option><option value="g2">第二組（3 年 6 萬）</option></select></div>
-</fieldset>
-<details class="how"><summary>填實際使用的金額（選填）</summary>
-<ul class="note"><li>照顧計畫核定後，個管師會告訴你每月的服務與金額。</li><li>不填就當作額度用滿。</li><li>超過額度的部分要全額自費。</li></ul>
+<p class="note">實際使用金額：不填就當作額度用滿；超過額度要全額自費。</p>
 <div class="f"><label for="care-use">每月照顧及專業服務使用金額</label><input id="care-use" type="text" inputmode="numeric" placeholder="用滿"></div>
 <div class="f"><label for="trans-use">每月交通接送使用金額<small>只限就醫、復健、洗腎</small></label><input id="trans-use" type="text" inputmode="numeric" placeholder="用滿"></div>
 <div class="f"><label for="resp-use">今年喘息服務使用金額</label><input id="resp-use" type="text" inputmode="numeric" placeholder="用滿"></div>
@@ -62,8 +61,8 @@
 </details>
 </form>
 
-<section class="result" aria-label="試算結果">
-<div aria-live="polite"><p class="note" id="big-label">額度用滿時，家裡每月自付</p>
+<section class="result" id="res" aria-label="試算結果">
+<div aria-live="polite" data-dock data-dock-sub="big-label" data-dock-zero="家裡不用自付"><p class="note" id="big-label">額度用滿時，家裡每月自付</p>
 <p class="big" id="month-self">NT$0</p>
 <p class="verdict-sub" id="sum"></p></div>
 <table class="list"><thead><tr><th>項目</th><th class="n">政府額度</th><th class="n">家裡自付</th></tr></thead><tbody id="rows"></tbody></table>
@@ -125,6 +124,7 @@
 <script src="../assets/wizard.js"></script>
 <script src="../assets/ltc.js"></script>
 <script src="../assets/ltc-ui.js"></script>
+<script src="../assets/dock.js"></script>
 <script src="../assets/ios.js"></script>
 </body>
 </html>

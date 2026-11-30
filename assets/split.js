@@ -148,7 +148,7 @@
     else if (exPre && exPre[1] !== "沒") exText = exPre[2];
     if (exText !== null) {
       var ex = who(exText);
-      if (ex === null) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」");
+      if (ex === null) return fail("看不出「我」是誰，請先在「進階」選「對話裡的我是誰」");
       if (!ex.length) {
         if (!(brEx && /^(不含|含)\s*(小費|服務費|稅|運費|停車費)?$/.test(br[1].trim()))) return fail("有「不含、沒吃」之類的字，但看不出是誰，請手動調整這筆的分攤對象");
       } else {
@@ -158,10 +158,10 @@
       }
     } else if (br) {
       var l = who(br[1]);
-      if (l === null) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」");
+      if (l === null) return fail("看不出「我」是誰，請先在「進階」選「對話裡的我是誰」");
       if (l.length) {
         var rest = leftover(br[1]);
-        if (rest) return fail("括號裡的「" + rest + "」不是成員，請先在上面加入，或改寫");
+        if (rest) return fail("括號裡的「" + rest + "」不是成員，請先在「進階」加入，或改寫");
         among = l; consumed = consumed.concat(l);
       }
     } else if ((m = noParen.match(/(?:只有|只算)\s*([^\d]{1,40})$/)) || (m = noParen.match(/([^\s\d][^\d]{0,40}?)\s*(?:平?分|一起分|均分)\s*$/))) {
@@ -170,9 +170,9 @@
       seg = seg.replace(/^[元塊\s]+/, "");
       if (!ALL.test(seg)) {
         var l2 = who(seg);
-        if (l2 === null) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」");
+        if (l2 === null) return fail("看不出「我」是誰，請先在「進階」選「對話裡的我是誰」");
         var rest2 = leftover(seg).replace(/^\S*?(\d|[一兩二三四五六七八九十])\s*(個人|人|個|位)$/, "").replace(/^(\d|[一兩二三四五六七八九十])?\s*(個人|人|個|位)?$/, "");
-        if (rest2 && l2.length) return fail("分攤對象裡的「" + rest2 + "」不是成員，請先在上面加入，或改寫");
+        if (rest2 && l2.length) return fail("分攤對象裡的「" + rest2 + "」不是成員，請先在「進階」加入，或改寫");
         if (l2.length) { among = l2; consumed = consumed.concat(l2); if (/^\s*(跟|和|與)/.test(seg)) among.joinPayer = true; }
       }
     }
@@ -183,7 +183,7 @@
       var pre = noParen.slice(0, verbAt).replace(TIMEW, "").trim(), helper = pre.match(/^(.*?)(幫|替|代)(.*)$/);
       if (helper) {
         var ben = helper[3].trim(), bl = ALL.test(ben) ? [] : who(ben);
-        if (bl === null) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」");
+        if (bl === null) return fail("看不出「我」是誰，請先在「進階」選「對話裡的我是誰」");
         if (!ALL.test(ben) && (!bl.length || leftover(ben))) return fail("看不出是幫誰付的，請手動新增");
         if (bl.length) { if (among) return fail("分攤對象寫了兩次，請手動調整"); among = bl; consumed = consumed.concat(bl); }
         pre = helper[1].trim();
@@ -191,7 +191,7 @@
       var afterVerb = noParen.slice(verbAt + pm[0].length);
       var afterHit = namesIn(afterVerb.replace(/^\s+/, "").slice(0, 8), known);
       if (afterHit.length && afterVerb.replace(/^\s+/, "").indexOf(afterHit[0]) === 0 && /^\s*[^\s\d]{1,8}\s*\$?\d/.test(afterVerb) && !/^\s*\S+\s+\S/.test(afterVerb.split(/\d/)[0])) return fail("看起來是付錢給某人（還款），略過");
-      if (helper && !pre) { if (!meName) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」"); payer = meName; }
+      if (helper && !pre) { if (!meName) return fail("看不出「我」是誰，請先在「進階」選「對話裡的我是誰」"); payer = meName; }
       else {
         // 未來式只看名字（或「我」）到動詞之間的字，品項裡的「演唱會」「現場票」不算
         var h0 = namesIn(pre, known), lastN = h0.length ? h0[h0.length - 1] : (/我(?!們)/.test(pre) ? "我" : ""), futText = lastN ? pre.slice(pre.lastIndexOf(lastN) + lastN.length) : pre;
@@ -206,7 +206,7 @@
         if (hit.length + (/(^|[^們])我/.test(stripNames(pre, known)) ? 1 : 0) > 1 || hit.length && /[跟和與及、+]/.test(stripNames(pre, known))) return fail("好像是兩個人一起付的，請拆成兩行，各寫各付多少");
         if (PRONOUN.test(stripNames(pre, known))) return fail("看不出是誰付的，請寫名字，例如「小明付」");
         if (hit.length === 1 && pre.slice(-hit[0].length) === hit[0]) payer = hit[0];
-        else if (!hit.length && (/(^|[^們])我(?!們)/.test(pre) || /^我們$/.test(pre))) { if (!meName) return fail("看不出「我」是誰，請先在上面選「對話裡的我是誰」"); payer = meName; if (!/(^|[^們])我$/.test(pre)) presumed = true; }   // 「我這邊付了」確定；「我媽付了」先當我付但預設不勾
+        else if (!hit.length && (/(^|[^們])我(?!們)/.test(pre) || /^我們$/.test(pre))) { if (!meName) return fail("看不出「我」是誰，請先在「進階」選「對話裡的我是誰」"); payer = meName; if (!/(^|[^們])我$/.test(pre)) presumed = true; }   // 「我這邊付了」確定；「我媽付了」先當我付但預設不勾
         else if (!hit.length && pre && speaker) { payer = speaker; presumed = true; }   // 「小美: 晚餐付了 3200」→ 推定發話者，預設不勾
         else if (!hit.length && /^[^\s\d,.:()、\/$]{2,6}$/.test(pre) && !/^(後來|最後|線上|網路|公費|訂金|預先|現場|剛好|結果|然後|所以)$/.test(pre) && verbAt === noParen.search(/\S/) + pre.length) payer = pre;   // 行首新名字＋付（預覽預設不勾）
         else if (!pre && meName) payer = meName;
@@ -256,8 +256,8 @@
     String(text).split(/\r?\n/).forEach(function (raw, i) {
       if (!raw.trim()) return;
       var r = parseLine(raw, mem, me, base);
-      if (r.ok) { r.line = i + 1; r.text = raw.trim().slice(0, 60); r.newNames.forEach(function (n) { if (mem.indexOf(n) < 0) { mem.push(n); added.push(n); } }); out.push(r); }
-      else skipped.push({ line: i + 1, text: raw.trim().slice(0, 40), reason: r.reason });
+      if (r.ok) { r.line = i + 1; r.text = raw.trim().slice(0, 60); r.raw = raw.trim(); r.newNames.forEach(function (n) { if (mem.indexOf(n) < 0) { mem.push(n); added.push(n); } }); out.push(r); }
+      else skipped.push({ line: i + 1, text: raw.trim().slice(0, 40), raw: raw.trim(), reason: r.reason });
     });
     return { items: out, members: mem, skipped: skipped, added: added };
   }
