@@ -44,7 +44,7 @@
 <form class="inline" id="add-member"><input id="new-member" type="text" maxlength="60" placeholder="例如 小明 小美 阿華" aria-label="成員名字"><button class="btn" type="submit">加入</button></form>
 <p class="note" id="member-msg" aria-live="polite"></p>
 <ul class="chips" id="members"></ul>
-<div class="inline"><label for="me">對話裡的「我」是誰</label><select id="me"></select></div>
+<div class="inline"><label for="me">對話裡的「我」是誰</label><select id="me" class="pill-select"></select></div>
 <div class="seg" role="radiogroup" aria-label="分攤方式" id="mode-seg">
 <label><input type="radio" name="mode" id="mode-equal" value="equal" checked><span>每筆平分</span></label>
 <label><input type="radio" name="mode" id="mode-weight" value="weight"><span>依比例分（例如 4:3:3）</span></label></div>
@@ -123,10 +123,11 @@
 </main>
 <footer class="site"><div class="wrap">
 <p>Sumpan 算盤提供的是試算工具，結果僅供參考，不是法律、稅務或社福資格的認定；實際金額以主管機關或服務單位核定為準。</p>
-<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-11-29</p>
+<p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-11-30</p>
 <p><a href="../faq/">常見問題</a>｜<a href="../refund/">退款政策</a></p>
 <p>© 2026 Sumpan 算盤</p>
 </div></footer>
+<script src="../assets/num.js"></script>
 <script src="../assets/split.js"></script>
 <script src="../assets/split-ui.js"></script>
 <script src="../assets/ios.js"></script>

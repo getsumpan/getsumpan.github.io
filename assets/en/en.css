@@ -32,3 +32,5 @@
 @media (min-width:421px){.inputs fieldset .f{grid-template-columns:1fr 230px}.inputs fieldset .f:has(.seg3){grid-template-columns:1fr}}
 .f input[aria-invalid=true]{border-color:var(--warn);border-width:2px}
 table.ex caption{text-align:left;font-size:14px;color:var(--muted);padding-bottom:4px}
+/* contrast: result notes and muted table text at least 4.5:1 in light and dark (QA M10) */
+#r-cap,#r-sum,.breakdown tr.muted td,table.list td small,table.ex caption{color:color-mix(in srgb,var(--muted) 55%,var(--ink))}

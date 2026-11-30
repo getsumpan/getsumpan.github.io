@@ -29,6 +29,8 @@
       itemized: F.parse($("itemized").value), special: F.parse($("special").value) };
     var s = {}; IDS.forEach(function (k) { s[k] = $(k).value; }); s.pct = inp.pct; s.year = year; s.savedIn = ny; s.start = inp.startMonth; s.married = married; s.touched = salaryTouched;
     if (dirty) F.store(KEY, s);   // 使用者動過才存，清除後不再寫回預設值
+    $("salary-hint").hidden = !(inp.wage && inp.salary && inp.salary < inp.wage * 12);
+    $("prior-hint").hidden = inp.prior <= 108000; inp.prior = Math.min(inp.prior, 108000);   // 法定上限
     var short = inp.n + inp.n70 < (married ? 2 : 1); $("heads-hint").hidden = !short;
     var r = C.calc(inp); last = { inp: inp, r: r };
     if (short) { ["k-month", "k-contrib", "k-ratio", "k-full"].forEach(function (k) { $(k).textContent = "—"; }); $("steps").innerHTML = ""; $("saved").textContent = "—"; $("sum").textContent = "請先把家裡人數填完整（要含你自己）。"; return; }
