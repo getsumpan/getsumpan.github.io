@@ -45,7 +45,8 @@
   var last = null;
   function run() {
     var inp = read(), r = C.calc(inp); last = { inp: inp, r: r };
-    if (dirty) F.store(KEY, inp);   // 使用者動過才存，清除後不再寫回預設值
+    if (dirty) { inp.savedIn = new Date().getFullYear(); F.store(KEY, inp); }   // 使用者動過才存，清除後不再寫回預設值
+    $("res-year").textContent = "試算結果：" + r.year + " 年入帳";
     $("total").textContent = F.money(r.total);
     var hit = r.rows.filter(function (x) { return x.premium > 0; }).length;
     $("sum").textContent = r.rows.length ? "列了 " + r.rows.length + " 筆，其中 " + hit + " 筆會被扣補充保費。" : "把今年的股利、獎金、兼職或租金加進清單。";
@@ -64,10 +65,16 @@
   var saved = F.store(KEY);
   if (saved && saved.items) {
     $("midlow").checked = !!saved.midlow;
-    ["year", "status"].forEach(function (k) { var x = document.querySelector('input[name="' + k + '"][value="' + saved[k] + '"]'); if (x) x.checked = true; });
+    var st = document.querySelector('input[name="status"][value="' + String(saved.status).replace(/[^a-z]/g, "") + '"]'); if (st) st.checked = true;
+    // 年份：只有存檔當年才還原；跨年回訪（或舊存檔沒有 savedIn）改用今年的預設，避免用去年的門檻算
+    var nowY = new Date().getFullYear(), yv = saved.savedIn === nowY ? String(saved.year) : (nowY >= 2027 ? "2027" : "2026");
+    var yx = document.querySelector('input[name="year"][value="' + (yv === "2027" ? "2027" : "2026") + '"]'); if (yx) yx.checked = true;
     $("insured").value = saved.insured ? F.num(saved.insured) : ""; $("prior").value = F.num(saved.priorBonus || 0);
     saved.items.forEach(function (it) { addItem(it.type, it.amount, it.payerOrg); });
-  } else { addItem("dividend", 0, false); }
+  } else {
+    addItem("dividend", 0, false);
+    if (new Date().getFullYear() >= 2027) { var y27 = document.querySelector('input[name="year"][value="2027"]'); if (y27) y27.checked = true; }   // 跨年後預設 2027
+  }
   window.SumpanWizard({ skip: function (q) { var st = radio("status"); return (q === "bonus" && st !== "employee") || (q === "midlow" && (st === "low" || st === "none")); }, change: run });
   run();
   $("clear").addEventListener("click", function () {

@@ -188,6 +188,12 @@
   });
   f.addEventListener("input", render);
   f.addEventListener("change", render);
+  // on a state page, picking another state opens that state's page (title, URL and notes match); inputs carry over via the saved form
+  f.state.addEventListener("change", function () {
+    if (!PAGE_STATE || f.state.value === PAGE_STATE) return;
+    var S = DATA.years[DATA.defaultYear].states[f.state.value]; if (!S) return;
+    location.href = "../" + S.name.toLowerCase().replace(/[^a-z]+/g, "-") + "/";
+  });
   f.addEventListener("submit", function (e) { e.preventDefault(); });
   $("raise").addEventListener("input", whatIf);
   $("clear").addEventListener("click", function () {

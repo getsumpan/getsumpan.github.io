@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var fmt = function (n) { return Math.round(n).toLocaleString("zh-TW"); };
-  var parse = function (s) { var v = Number(String(s).replace(/[,，\s元]/g, "")); return isFinite(v) && v > 0 ? v : 0; };
+  var parse = window.SumpanNum ? window.SumpanNum.parse : function (s) { var v = Number(String(s).replace(/[,，\s元]/g, "")); return isFinite(v) && v > 0 ? v : 0; };
   var fire = function (el) { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
   var short = function (n) { return n >= 10000 ? (n / 10000).toLocaleString("zh-TW") + " 萬" : fmt(n); };
 
