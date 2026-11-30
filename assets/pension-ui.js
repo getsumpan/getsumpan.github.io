@@ -6,13 +6,14 @@
   var KEY = "sumpan-pension-v1", IDS = ["wage", "salary", "prior", "w2", "n", "n70", "kids", "interest", "other", "itemized", "special"];
   var sel = $("start"), now = new Date(), ny = now.getFullYear();
   function radio(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : ""; }
-  function setYear(y) { var x = document.querySelector('input[name="year"][value="' + y + '"]'); if (x) x.checked = true; }
+  function setYear(y) { var x = document.querySelector('input[name="year"][value="' + (String(y) === "2027" ? "2027" : "2026") + '"]'); if (x) x.checked = true; }
   if (ny >= 2027) setYear("2027");   // 跨年後預設算新的一年
   // 預設月份：今年就從這個月；選明年從 1 月；選過去的年份從 12 月
   function defMonth(y) { return ny === y ? now.getMonth() + 1 : ny < y ? 1 : 12; }
   for (var m = 1; m <= 12; m++) sel.insertAdjacentHTML("beforeend", '<option value="' + m + '">' + m + " 月</option>");
   sel.value = defMonth(+radio("year"));
-  document.querySelectorAll('input[name="year"]').forEach(function (x) { x.addEventListener("change", function () { sel.value = defMonth(+radio("year")); }); });
+  // 換年份：月份回到預設、「當年已自提」歸零，避免沿用另一年的數字
+  document.querySelectorAll('input[name="year"]').forEach(function (x) { x.addEventListener("change", function () { sel.value = defMonth(+radio("year")); $("prior").value = "0"; }); });
   var salaryTouched = false;
   $("salary").addEventListener("input", function () { salaryTouched = true; });
   $("wage").addEventListener("input", function () { if (!salaryTouched) $("salary").value = F.num(F.parse($("wage").value) * 13); });
@@ -43,14 +44,14 @@
     var rows = [
       ["月提繳工資（分級表）", F.money(r.grade)],
       ["每月自提 " + r.pct + "%", F.money(r.monthly)],
-      ["當年自提月數", r.months + " 個月"],
-      ["當年自提合計（從薪資所得扣除）", F.money(r.contrib)],
+      [inp.year + " 年自提月數", r.months + " 個月"],
+      [inp.year + " 年自提合計（從薪資所得扣除）", F.money(r.contrib)],
       ["不自提：所得淨額", F.money(r.before.net)],
       ["不自提：應納稅額（最高稅率 " + r.before.rate + "%" + (r.before.split !== null ? who[r.before.split] : "") + "）", F.money(r.before.tax)],
       ["自提後：所得淨額", F.money(r.after.net)],
       ["自提後：應納稅額（最高稅率 " + r.after.rate + "%" + (r.after.split !== null ? who[r.after.split] : "") + "）", F.money(r.after.tax)],
-      ["當年少繳的稅", F.money(r.saved)],
-      ["扣掉少繳的稅，當年實領實際少", F.money(r.netCost)]
+      [inp.year + " 年少繳的稅", F.money(r.saved)],
+      ["扣掉少繳的稅，" + inp.year + " 年實領實際少", F.money(r.netCost)]
     ];
     $("steps").innerHTML = rows.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td></tr>"; }).join("");
   }
@@ -67,8 +68,11 @@
     IDS.forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
     var p = document.querySelector('input[name="pct"][value="' + s.pct + '"]'); if (p) p.checked = true;
     var mm = document.querySelector('input[name="married"][value="' + (s.married ? 1 : 0) + '"]'); if (mm) mm.checked = true;
-    if (s.year) setYear(String(s.year));
-    if (s.start) sel.value = s.start; salaryTouched = !!s.touched;
+    // 舊存檔沒有年份＝2026。存的是已經過去的年份時，不還原年份、月份與已自提金額，改用今年的預設，避免算錯月數
+    var sy = String(s.year) === "2027" ? 2027 : 2026;
+    if (sy >= ny || ny < 2027) { setYear(sy); if (s.start) sel.value = s.start; }
+    else $("prior").value = "0";
+    salaryTouched = !!s.touched;
   }
   window.SumpanWizard({ change: run });
   run();

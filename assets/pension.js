@@ -10,7 +10,7 @@
   var P115 = { ex: 101000, exKid: 151500, ex70: 151500, std: 136000, sal: 227000, br: [610000, 1380000, 2770000, 5190000],
     blt: 213000 };   // 115 年度每人基本生活費尚未公告（2026-11-30 查，媒體估 22 萬），暫用 114 年度 21.3 萬
   var TAXP = { 2026: P115, 2027: P115 };     // 2027（116 年度）尚未公告，暫用 115
-  var PROVISIONAL = { 2026: false, 2027: true }, P = P115;
+  var PROVISIONAL = { 2026: false, 2027: true }, P = P115;   // P、GRADES 保留給舊測試與相容用
   var RATES = [5, 12, 20, 30, 40], SAV_CAP = 270000;
   var G115 = [1500, 3000, 4500, 6000, 7500, 8700, 9900, 11100, 12540, 13500, 15840, 16500, 17280, 17880, 19047, 20008,
     21009, 22000, 23100, 24000, 25250, 26400, 27600, 28590, 29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100,
@@ -55,7 +55,7 @@
     best.kids = kids; best.kidCap = kidCap;
     return best;
   }
-  /* inp: { year 2026|2027（自提的年份，預設 2026）, wage 月薪, salary 全年薪資收入(含年終), startMonth 1–12, pct 1–6, prior 今年已自提, married, w2,
+  /* inp: { year 2026|2027（自提的年份，預設 2026）, wage 月薪, salary 全年薪資收入(含年終), startMonth 1–12, pct 1–6, prior 當年已自提, married, w2,
    *        n, n70, kids, interest, other, itemized, special } */
   function calc(inp) {
     var year = yr(inp.year), wage = n(inp.wage), g = grade(wage, year), pct = Math.min(6, Math.max(0, n(inp.pct)));
