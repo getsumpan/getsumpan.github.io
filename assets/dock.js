@@ -24,9 +24,15 @@
   document.body.appendChild(bar);
   bar.addEventListener("click", function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); });
   function first(s) { var m = String(s || "").match(/^[^。！？]*[。！？]?/); return m ? m[0] : ""; }
-  function sync() { bar.querySelector("b").textContent = big ? big.textContent : ""; bar.querySelector("span").textContent = sub ? (full ? first(sub.textContent) : sub.textContent) : ""; chk(); }
-  function chk() { bar.classList.toggle("on", /[1-9]/.test(big ? big.textContent : "") && res.getBoundingClientRect().top > window.innerHeight); }   // 還沒有結果（NT$0、—）不顯示
-  new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+  function zero() { var s = big ? big.textContent : ""; return /\d/.test(s) && !/[1-9]/.test(s); }
+  function sync() {
+    bar.querySelector("b").textContent = big ? big.textContent : "";
+    bar.querySelector("span").textContent = zero() && src.dataset.dockZero ? src.dataset.dockZero : sub ? (full ? first(sub.textContent) : sub.textContent) : "";
+    chk();
+  }
+  function chk() { var empty = !big || big.dataset.empty === "1" || !/\d/.test(big.textContent);   // 還沒輸入或算不出來（—）才不顯示；結果是 0 照樣顯示
+    bar.classList.toggle("on", !empty && res.getBoundingClientRect().top > window.innerHeight); }
+  new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-empty"] });
   window.addEventListener("scroll", chk, { passive: true }); window.addEventListener("resize", chk);
   document.addEventListener("toggle", chk, true);   // 打開／收起「進階」會把結果推上推下
   sync(); setTimeout(chk, 0);

@@ -35,6 +35,7 @@
     var r = C.calc(inp); last = { inp: inp, r: r };
     if (short) { ["k-month", "k-contrib", "k-ratio", "k-full"].forEach(function (k) { $(k).textContent = "—"; }); $("steps").innerHTML = ""; $("saved").textContent = "—"; $("sum").textContent = "請先把家裡人數填完整（要含你自己）。"; return; }
     $("saved").textContent = "少繳 " + F.money(r.saved);
+    $("saved").dataset.empty = inp.wage ? "" : "1";   // 還沒填月薪
     if (!inp.wage) $("sum").textContent = "先填月薪。";
     else if (r.before.tax === 0) $("sum").textContent = "依你填的數字，不自提的應納稅額已經是 0，自提不會再少繳稅。";
     else $("sum").textContent = "從 " + inp.startMonth + " 月開始自提 " + r.pct + "%，" + inp.year + " 年共自提 " + r.months + " 個月。綜所稅從 " + F.money(r.before.tax) + " 變成 " + F.money(r.after.tax) + "。";

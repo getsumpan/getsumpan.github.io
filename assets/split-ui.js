@@ -203,6 +203,7 @@
     var r = S.settle({ members: st.members, base: st.base, rates: st.rates, mode: st.mode, weights: st.weights, items: st.items });
     last = r;
     $("total").textContent = money(r.totalBase);
+    $("total").dataset.empty = st.items.length ? "" : "1";   // 還沒有帳目
     var sum = $("sum");
     if (!st.items.length && st.members.length < 2) sum.textContent = "貼上對話，按「讀取帳目」，這裡就會算出誰該轉給誰。";
     else if (st.members.length < 2) { sum.textContent = "先在「進階」加入至少兩位成員。"; $("mem-adv").open = true; }

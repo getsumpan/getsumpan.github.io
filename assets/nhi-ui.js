@@ -50,6 +50,7 @@
     if (dirty) { inp.savedIn = new Date().getFullYear(); F.store(KEY, inp); }   // 使用者動過才存，清除後不再寫回預設值
     $("res-year").textContent = "試算結果：" + r.year + " 年入帳";
     $("total").textContent = F.money(r.total);
+    $("total").dataset.empty = inp.items.some(function (x) { return x.amount > 0; }) ? "" : "1";   // 還沒填金額
     var hit = r.rows.filter(function (x) { return x.premium > 0; }).length;
     $("sum").textContent = r.rows.length ? "列了 " + r.rows.length + " 筆，其中 " + hit + " 筆會被扣補充保費。" : "把今年的股利、獎金、兼職或租金加進清單。";
     // 列了公司獎金卻沒填投保金額：不顯示會誤導的合計，請人填清單下方的欄位
