@@ -6,6 +6,7 @@
   var fire = function (el) { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
   var short = function (n) { return n >= 10000 ? (n / 10000).toLocaleString("zh-TW") + " 萬" : fmt(n); };
 
+  var places = [];
   // 分段選擇器：加一塊會滑動的白色底塊
   [].forEach.call(document.querySelectorAll(".seg"), function (seg) {
     var labels = seg.querySelectorAll("label"); if (!labels.length) return;
@@ -16,7 +17,7 @@
       t.style.width = "calc((100% - 4px) / " + labels.length + ")";
       t.style.transform = "translateX(" + idx * 100 + "%)";
     }
-    seg.addEventListener("change", place); place();
+    seg.addEventListener("change", place); place(); places.push(place);
   });
 
   // 步進器：type=number 且有 data-stepper 的欄位
@@ -56,7 +57,10 @@
     syncers.push(fromText);
   });
   // 頁面腳本用程式改值時不會觸發 input，任何欄位變動後都重新對齊所有滑桿
-  var resync = function () { syncers.forEach(function (f) { f(); }); };
+  var resync = function () { syncers.forEach(function (f) { f(); }); places.forEach(function (f) { f(); }); };
+  var later = function () { requestAnimationFrame(resync); };
+  document.addEventListener("reset", function () { setTimeout(resync, 0); }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("button")) setTimeout(later, 0); }, true);
   document.addEventListener("input", function () { requestAnimationFrame(resync); }, true);
   document.addEventListener("change", function () { requestAnimationFrame(resync); }, true);
 })();
@@ -65,6 +69,8 @@
   "use strict";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var hd = document.querySelector("header.site");
+  var cur = document.querySelector("nav.main [aria-current]");
+  if (cur && cur.parentNode.scrollWidth > cur.parentNode.clientWidth) cur.parentNode.scrollLeft = cur.offsetLeft - 16;
   if (hd) { var on = function () { hd.classList.toggle("scrolled", window.scrollY > 8); }; addEventListener("scroll", on, { passive: true }); on(); }
   if (reduce) return;
   var RE = /\d[\d,]*/g;

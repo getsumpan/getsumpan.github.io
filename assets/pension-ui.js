@@ -60,4 +60,8 @@
   }
   window.SumpanWizard({ change: run });
   run();
+  $("clear").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ }
+    location.reload();   // 回到預設值，畫面與儲存都清空
+  });
 })();

@@ -32,7 +32,7 @@
 <main>
 <div class="wrap">
 <h1>二代健保補充保費一次算</h1>
-<p class="lede">股利、年終、兼職、租金、利息逐筆列入，馬上知道哪幾筆會被扣補充保費、各扣多少、全年合計。資料只在你的瀏覽器計算，不會上傳。</p>
+<p class="lede">股利、年終、兼職、租金、利息逐筆列入，馬上知道哪幾筆會被扣補充保費、各扣多少、全年合計。數字只存在這台裝置的瀏覽器，不會上傳；按「清除這台裝置的資料」可刪除。</p>
 
 <div class="calc">
 <div class="wiz" id="wiz">
@@ -99,8 +99,8 @@
 <p class="verdict-sub" id="sum"></p></div>
 <table class="list"><thead><tr><th>這筆錢</th><th class="n">金額</th><th class="n">補充保費</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="ai"><b>想再問清楚？</b> 把這份試算整理成問題，複製到你自己的 AI 問。財務數字只會放進你的剪貼簿，不會帶進網址。
-<div class="row"><button type="button" id="copy">複製提問</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">開 ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">開 Gemini</a><a href="https://claude.ai/new" target="_blank" rel="noopener">開 Claude</a></div>
-<span class="note" id="copy-msg"></span></div>
+<div class="row"><button type="button" id="copy">複製提問</button><button type="button" id="clear">清除這台裝置的資料</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">開 ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">開 Gemini</a><a href="https://claude.ai/new" target="_blank" rel="noopener">開 Claude</a></div>
+<span class="note" id="copy-msg" aria-live="polite"></span></div>
 <div class="warnbox"><b>沒有算到的項目</b><ul><li>雇主或自營業主以投保金額扣抵股利</li><li>投保單位負擔的部分</li><li>信託財產</li></ul><b>ETF 配息</b>：只填股利或利息所得部分；收益平準金與資本利得不扣，以投信或集保通知為準。<br>結果僅供參考，不是申報或節費建議；實際扣費以扣費單位與健保署為準。</div>
 </section>
 </div>
@@ -123,6 +123,7 @@
 <footer class="site"><div class="wrap">
 <p>Sumpan 算盤提供的是試算工具，作者不是會計師或記帳士，不提供個人報稅諮詢，也不推薦任何股票或基金。結果僅供參考，不構成稅務或投資建議；實際稅額以財政部電子申報系統計算結果為準。</p>
 <p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-11-29</p>
+<p><a href="../faq/">常見問題</a>｜<a href="../refund/">退款政策</a></p>
 <p>© 2026 Sumpan 算盤</p>
 </div></footer>
 <script src="../assets/wizard.js"></script>
