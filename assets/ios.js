@@ -30,13 +30,14 @@
     inp.parentNode.insertBefore(box, inp); box.appendChild(minus); box.appendChild(inp); box.appendChild(plus);
     var min = Number(inp.min || 0), max = inp.max ? Number(inp.max) : 99;
     function sync() { var v = Number(inp.value) || 0; minus.disabled = v <= min; plus.disabled = v >= max; }
-    function step(d) { var v = Math.min(max, Math.max(min, (Number(inp.value) || 0) + d)); inp.value = v; fire(inp); sync(); }
+    function step(d) { var c = Number(inp.value) || 0, v = c + d; if (d > 0 && v > max) v = Math.max(c, max); if (v < min) v = min;   /* 只在超出範圍時夾住 */ inp.value = v; fire(inp); sync(); }
     minus.addEventListener("click", function () { step(-1); });
     plus.addEventListener("click", function () { step(1); });
     inp.addEventListener("input", sync); sync();
   });
 
   // 金額滑桿：data-range="上限,級距"
+  var syncers = [];
   [].forEach.call(document.querySelectorAll("input[data-range]"), function (inp) {
     var a = inp.getAttribute("data-range").split(","), max = Number(a[0]), step = Number(a[1] || 1000);
     var lab = document.querySelector('label[for="' + inp.id + '"]');
@@ -52,7 +53,12 @@
     function fromText() { r.value = Math.min(max, parse(inp.value)); paint(); }
     r.addEventListener("input", function () { inp.value = fmt(r.value); paint(); fire(inp); });
     inp.addEventListener("input", fromText); inp.addEventListener("blur", fromText); fromText();
+    syncers.push(fromText);
   });
+  // 頁面腳本用程式改值時不會觸發 input，任何欄位變動後都重新對齊所有滑桿
+  var resync = function () { syncers.forEach(function (f) { f(); }); };
+  document.addEventListener("input", function () { requestAnimationFrame(resync); }, true);
+  document.addEventListener("change", function () { requestAnimationFrame(resync); }, true);
 })();
 /* 動畫：頂欄捲動陰影、結果數字滾動與彈跳 */
 (function () {
@@ -63,12 +69,12 @@
   if (reduce) return;
   var RE = /\d[\d,]*/g;
   [].forEach.call(document.querySelectorAll(".verdict, .rod .lbl b, .big"), function (el) {
-    var target = el.textContent, raf = 0, mine = null;
+    if (el.closest("[aria-live]")) return;   // 讀屏播報區不做數字滾動，避免念出中間值
+    var target = el.textContent, raf = 0, obs;
     var tpl = function (s) { return s.replace(RE, "#"); };
     var nums = function (s) { return (s.match(RE) || []).map(function (x) { return Number(x.replace(/,/g, "")); }); };
-    new MutationObserver(function () {
+    obs = new MutationObserver(function () {
       var now = el.textContent;
-      if (now === mine) return;            // 自己寫的中間值，不理
       var prev = target; target = now; cancelAnimationFrame(raf);
       el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
       var from = nums(prev), to = nums(now);
@@ -76,10 +82,11 @@
       var t0 = performance.now(), D = 420;
       (function tick(t) {
         var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3), i = 0;
-        mine = k < 1 ? now.replace(RE, function () { var v = from[i] + (to[i] - from[i]) * e; i++; return Math.round(v).toLocaleString("zh-TW"); }) : now;
-        el.textContent = mine;
+        el.textContent = k < 1 ? now.replace(RE, function () { var v = from[i] + (to[i] - from[i]) * e; i++; return Math.round(v).toLocaleString("zh-TW"); }) : now;
+        obs.takeRecords();                 // 丟掉自己寫入的紀錄，只回應頁面腳本的新結果
         if (k < 1) raf = requestAnimationFrame(tick);
       })(t0);
-    }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    obs.observe(el, { childList: true, characterData: true, subtree: true });
   });
 })();
