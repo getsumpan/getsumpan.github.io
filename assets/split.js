@@ -196,6 +196,8 @@
         // 未來式只看名字（或「我」）到動詞之間的字，品項裡的「演唱會」「現場票」不算
         var h0 = namesIn(pre, known), lastN = h0.length ? h0[h0.length - 1] : (/我(?!們)/.test(pre) ? "我" : ""), futText = lastN ? pre.slice(pre.lastIndexOf(lastN) + lastN.length) : pre;
         if (NEG_END.test(pre) || FUTURE.test(futText) || /(^|[^後回])來$/.test(futText)) return fail("看起來還沒付或是在討論，略過");
+        var beforeN = lastN ? pre.slice(0, pre.lastIndexOf(lastN)) : "";
+        if (/(明天|後天|到時候?|等等|等一下|待會|晚點|之後|下次|改天|如果|假如|要是|換)\s*(再|換|由)?\s*$/.test(beforeN)) return fail("看起來還沒付或是在討論，略過");
         if (/不是|以為|是不是|好像|可能/.test(pre)) return fail("看起來不確定是誰付的，略過");
         var preRaw = pre;
         pre = pre.replace(ADV_END, "").trim();
