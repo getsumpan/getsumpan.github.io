@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  var dirty = false, mark = function (e) { if (e.isTrusted && e.target.id !== "clear") dirty = true; };
+  ["input", "change", "click"].forEach(function (t) { document.addEventListener(t, mark, true); });
   var C = window.SumpanNHI, F = window.SumpanFmt, $ = function (id) { return document.getElementById(id); };
   var KEY = "sumpan-nhi-v2", list = $("items");
   var LABEL = { dividend: "股利", bonus: "公司獎金", parttime: "兼職薪資", pro: "執行業務／稿費", interest: "利息", rent: "租金" };
@@ -43,7 +45,7 @@
   var last = null;
   function run() {
     var inp = read(), r = C.calc(inp); last = { inp: inp, r: r };
-    F.store(KEY, inp);
+    if (dirty) F.store(KEY, inp);   // 使用者動過才存，清除後不再寫回預設值
     $("total").textContent = F.money(r.total);
     var hit = r.rows.filter(function (x) { return x.premium > 0; }).length;
     $("sum").textContent = r.rows.length ? "列了 " + r.rows.length + " 筆，其中 " + hit + " 筆會被扣補充保費。" : "把今年的股利、獎金、兼職或租金加進清單。";
@@ -68,4 +70,8 @@
   } else { addItem("dividend", 0, false); }
   window.SumpanWizard({ skip: function (q) { var st = radio("status"); return (q === "bonus" && st !== "employee") || (q === "midlow" && (st === "low" || st === "none")); }, change: run });
   run();
+  $("clear").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ }
+    location.reload();   // 回到預設值，畫面與儲存都清空
+  });
 })();

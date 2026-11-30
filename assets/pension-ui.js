@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  var dirty = false, mark = function (e) { if (e.isTrusted && e.target.id !== "clear") dirty = true; };
+  ["input", "change", "click"].forEach(function (t) { document.addEventListener(t, mark, true); });
   var C = window.SumpanPension, F = window.SumpanFmt, $ = function (id) { return document.getElementById(id); };
   var KEY = "sumpan-pension-v1", IDS = ["wage", "salary", "prior", "w2", "n", "n70", "kids", "interest", "other", "itemized", "special"];
   var sel = $("start"), now = new Date(), cm = now.getFullYear() === 2026 ? now.getMonth() + 1 : 12;
@@ -16,7 +18,7 @@
       kids: F.parse($("kids").value), interest: F.parse($("interest").value), other: F.parse($("other").value),
       itemized: F.parse($("itemized").value), special: F.parse($("special").value) };
     var s = {}; IDS.forEach(function (k) { s[k] = $(k).value; }); s.pct = inp.pct; s.start = inp.startMonth; s.married = married; s.touched = salaryTouched;
-    F.store(KEY, s);
+    if (dirty) F.store(KEY, s);   // 使用者動過才存，清除後不再寫回預設值
     var short = inp.n + inp.n70 < (married ? 2 : 1); $("heads-hint").hidden = !short;
     var r = C.calc(inp); last = { inp: inp, r: r };
     if (short) { ["k-month", "k-contrib", "k-ratio", "k-full"].forEach(function (k) { $(k).textContent = "—"; }); $("steps").innerHTML = ""; $("saved").textContent = "—"; $("sum").textContent = "請先把家裡人數填完整（要含你自己）。"; return; }
@@ -60,4 +62,8 @@
   }
   window.SumpanWizard({ change: run });
   run();
+  $("clear").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ }
+    location.reload();   // 回到預設值，畫面與儲存都清空
+  });
 })();
