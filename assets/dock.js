@@ -6,6 +6,7 @@
   function changed(el) {
     if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
     if (el.tagName === "SELECT") { var di = [].findIndex.call(el.options, function (o) { return o.defaultSelected; }); return el.selectedIndex !== (di < 0 ? 0 : di); }
+    if (el.hasAttribute("data-derived")) return el.dataset.touched === "1";   // 由其他欄位推算的值，使用者改過才算
     return el.value !== el.defaultValue;
   }
   // 等各工具還原存檔後再檢查
@@ -16,15 +17,15 @@
   }, 0);
   var src = document.querySelector("[data-dock]"), res = document.getElementById("res");
   if (!src || !res) return;
-  var big = src.querySelector(".big"), sub = src.querySelector(".verdict-sub");
+  var big = src.querySelector(".big"), sub = src.dataset.dockSub ? document.getElementById(src.dataset.dockSub) : src.querySelector(".verdict-sub"), full = !src.dataset.dockSub;
   var bar = document.createElement("button");
   bar.type = "button"; bar.className = "sticky-res dock";
   bar.innerHTML = "<b></b><span></span><i>明細 ↓</i>";
   document.body.appendChild(bar);
   bar.addEventListener("click", function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); });
   function first(s) { var m = String(s || "").match(/^[^。！？]*[。！？]?/); return m ? m[0] : ""; }
-  function sync() { bar.querySelector("b").textContent = big ? big.textContent : ""; bar.querySelector("span").textContent = sub ? first(sub.textContent) : ""; }
-  function chk() { bar.classList.toggle("on", res.getBoundingClientRect().top > window.innerHeight); }
+  function sync() { bar.querySelector("b").textContent = big ? big.textContent : ""; bar.querySelector("span").textContent = sub ? (full ? first(sub.textContent) : sub.textContent) : ""; chk(); }
+  function chk() { bar.classList.toggle("on", /[1-9]/.test(big ? big.textContent : "") && res.getBoundingClientRect().top > window.innerHeight); }   // 還沒有結果（NT$0、—）不顯示
   new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
   window.addEventListener("scroll", chk, { passive: true }); window.addEventListener("resize", chk);
   document.addEventListener("toggle", chk, true);   // 打開／收起「進階」會把結果推上推下

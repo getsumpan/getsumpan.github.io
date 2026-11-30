@@ -37,7 +37,7 @@
 <main>
 <div class="wrap">
 <h1>二代健保補充保費一次算</h1>
-<p class="lede">把股利、年終、兼職、租金一筆一筆列進來，馬上知道會被扣多少補充保費。資料不上傳。</p>
+<p class="lede">把股利、年終、兼職、租金一筆一筆列進來，馬上知道會被扣多少補充保費。資料只存在這台裝置，不會上傳。</p>
 
 <div class="calc">
 <div class="wiz simple" id="wiz">
@@ -56,7 +56,12 @@
 <button type="button" class="btn ghost" id="paste-go">加進清單</button> <span class="note" id="paste-msg"></span>
 </details>
 </section>
-<details class="adv" id="nhi-adv"><summary>進階（選填）<small>入帳年份、投保身分、公司獎金</small></summary>
+<section class="q" data-q="bonus">
+<h2>公司獎金要再填這兩格</h2>
+<div class="f"><label for="insured">健保月投保金額<small>薪資單或健保快易通可查；不知道先填月薪</small></label><input id="insured" type="text" inputmode="numeric" value="" placeholder="例如 45,800"></div>
+<div class="f"><label for="prior">今年已經領過的公司獎金<small>不含上方清單裡的；用來累計 4 倍</small></label><input id="prior" type="text" inputmode="numeric" value="0"></div>
+</section>
+<details class="adv" id="nhi-adv"><summary>進階（選填）<small>入帳年份、投保身分、特殊身分</small></summary>
 <section class="q" data-q="year">
 <h2>入帳年份</h2>
 <div class="seg" role="radiogroup" aria-label="給付年度">
@@ -84,11 +89,6 @@
 <div class="opts"><label><input type="checkbox" id="midlow"><span>有，我是其中一種身分</span></label></div>
 </section>
 
-<section class="q" data-q="bonus">
-<h2>公司獎金（有列「公司獎金」才要填）</h2>
-<div class="f"><label for="insured">健保月投保金額<small>薪資單或健保快易通可查；不知道先填月薪</small></label><input id="insured" type="text" inputmode="numeric" value="" placeholder="例如 45,800"></div>
-<div class="f"><label for="prior">今年已經領過的公司獎金<small>不含下面要列的；用來累計 4 倍</small></label><input id="prior" type="text" inputmode="numeric" value="0"></div>
-</section>
 
 </details>
 

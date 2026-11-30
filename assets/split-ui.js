@@ -64,12 +64,15 @@
   }
   $("add-member").addEventListener("submit", function (e) {
     e.preventDefault();
-    $("new-member").value.split(/[、,，\s]+/).forEach(addMember);
+    var names = $("new-member").value.split(/[、,，\s]+/).filter(Boolean);
+    names.forEach(addMember);
+    if (wantMe && !st.me && names.length && st.members.indexOf(cleanName(names[0])) >= 0) { st.me = cleanName(names[0]); wantMe = false; }
     $("new-member").value = ""; all();
   });
   $("me").addEventListener("change", function () { st.me = this.value; save(); });
   [$("mode-equal"), $("mode-weight")].forEach(function (r) { r.addEventListener("change", function () { st.mode = this.value; all(); }); });
 
+  var wantMe = false;   // 提示「先加入你的名字」後，加入的第一個名字自動選為「我」
   /* ---- 貼上文字 ---- */
   // 貼上文字 → 先列出讀到的內容給使用者確認，按「加入」才寫進帳目（不會默默加進錯的帳）。
   // 讀到的帳目預覽：按鈕寫出要加入幾筆、幾筆待確認；沒勾的留在清單標黃，不會默默消失
@@ -88,7 +91,7 @@
       var who = it.among ? it.among.join("、") + " 分" : "全部人分";
       var li = el("li", { className: cb.checked ? "" : "pending" }, [el("label", null, [cb,
         el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
-        el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? "會新增成員「" + it.payer + "」，不是人名請取消勾選。" : "") + "原文：" + it.text })])]);
+        el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? (cb.checked ? "會新增成員「" + it.payer + "」，不是人名請取消勾選。" : "「" + it.payer + "」不在成員名單，確定是人名再勾選。") : "") + "原文：" + it.text })])]);
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -114,7 +117,7 @@
   }
   $("parse").addEventListener("click", function () {
     noSave = false;
-    var noMembers = !st.members.length, r = S.parseText($("paste").value, st.members, st.me, st.base), msg = $("parse-msg");
+    var noMembers = st.members.length < 2, r = S.parseText($("paste").value, st.members, st.me, st.base), msg = $("parse-msg");
     msg.textContent = "";
     r.items = r.items.filter(function (it) {
       if (cleanName(it.payer)) return true;
@@ -130,7 +133,7 @@
       // 有「我」是誰看不出來的行：打開「進階」，讓人直接選「對話裡的我是誰」
       if (r.skipped.some(function (x) { return /「我」是誰/.test(x.reason); }) && $("mem-adv")) {
         $("mem-adv").open = true;
-        var noOne = !st.members.length;
+        var noOne = !st.members.length; wantMe = noOne;
         msg.appendChild(el("p", { text: noOne ? "先在下方「進階」加入你的名字，再選「對話裡的我是誰」，然後再按一次「讀取帳目」。" : "在下方「進階」選「對話裡的我是誰」，然後再按一次「讀取帳目」。" }));
         (noOne ? $("new-member") : $("me")).focus({ preventScroll: false });
       }

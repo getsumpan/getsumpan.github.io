@@ -15,7 +15,7 @@
   // 換年份：月份回到預設、「當年已自提」歸零，避免沿用另一年的數字
   document.querySelectorAll('input[name="year"]').forEach(function (x) { x.addEventListener("change", function () { sel.value = defMonth(+radio("year")); $("prior").value = "0"; }); });
   var salaryTouched = false;
-  $("salary").addEventListener("input", function () { salaryTouched = true; });
+  $("salary").addEventListener("input", function () { salaryTouched = true; this.dataset.touched = "1"; });
   $("wage").addEventListener("input", function () { if (!salaryTouched) $("salary").value = F.num(F.parse($("wage").value) * 13); });
   var last = null;
   function run() {
@@ -73,7 +73,7 @@
     // 存檔當年回訪：還原年份與月份。跨年回訪或舊存檔（沒有 savedIn）：用今年預設，已自提歸零，避免算錯月數
     if (s.savedIn === ny || (!s.savedIn && ny < 2027)) { if (s.year) setYear(String(s.year)); if (s.start) sel.value = s.start; }
     else { sel.value = defMonth(+radio("year")); $("prior").value = "0"; }
-    salaryTouched = !!s.touched;
+    salaryTouched = !!s.touched; if (salaryTouched) $("salary").dataset.touched = "1";
   }
   window.SumpanWizard({ change: run });
   run();
