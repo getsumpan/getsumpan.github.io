@@ -31,7 +31,7 @@
     (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
     return e;
   }
-  function cleanName(s) { return String(s).replace(/[\u0000-\u001f<>"'`\\()、,，:：\/]/g, "").trim().slice(0, 12); }
+  function cleanName(s) { var n = String(s).replace(/[\u0000-\u001f<>"'`\\()、,，:：\/]/g, "").trim().slice(0, 12); return /^(__proto__|constructor|prototype|hasOwnProperty|toString|valueOf)$/i.test(n) ? "" : n; }
   function num(s) { s = String(s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，\s元]/g, ""); var v = Number(s); return isFinite(v) && v > 0 ? v : 0; }
   function money(v, cur) { cur = cur || st.base; var d = (cur === "TWD" || cur === "JPY" || cur === "KRW" || cur === "VND") ? 0 : 2;
     return (cur === "TWD" ? "NT$" : S.CUR_NAME[cur] + " ") + Number(v).toLocaleString("zh-TW", { minimumFractionDigits: 0, maximumFractionDigits: d }); }
@@ -177,6 +177,13 @@
     if (!t) { msg.textContent = "還沒有可以分享的結果。"; return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { msg.textContent = "已複製，到 LINE 群組貼上就好。"; }, function () { $("share-text").hidden = false; $("share-text").value = t; msg.textContent = "瀏覽器不允許自動複製，請從下面框框手動複製。"; });
     else { $("share-text").hidden = false; $("share-text").value = t; msg.textContent = "請從下面框框手動複製。"; }
+  });
+  // 傳到 LINE：用 LINE 官方分享網址開啟分享畫面（不需要官方帳號）。只有使用者按下時才把結算文字交給 LINE。
+  $("line").addEventListener("click", function () {
+    var t = shareText(), msg = $("copy-msg");
+    if (!t) { msg.textContent = "還沒有可以分享的結果。"; return; }
+    if (t.length > 1500) t = t.split("\n明細：")[0] + "\n（明細太長，請另外複製）\nhttps://getsumpan.github.io/split/";
+    window.open("https://line.me/R/share?text=" + encodeURIComponent(t), "_blank", "noopener");
   });
   $("img").addEventListener("click", function () {
     if (!last || !last.ok || !st.items.length) { $("copy-msg").textContent = "還沒有可以分享的結果。"; return; }
