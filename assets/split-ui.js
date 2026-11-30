@@ -32,7 +32,7 @@
     return e;
   }
   function cleanName(s) { var n = String(s).replace(/[\u0000-\u001f<>"'`\\()、,，:：\/]/g, "").trim().slice(0, 12); return /^(__proto__|constructor|prototype|hasOwnProperty|toString|valueOf)$/i.test(n) ? "" : n; }
-  function num(s) { s = String(s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，\s元]/g, ""); var v = Number(s); return isFinite(v) && v > 0 ? v : 0; }
+  function num(s) { return window.SumpanNum.parse(s); }
   function money(v, cur) { cur = cur || st.base; var d = (cur === "TWD" || cur === "JPY" || cur === "KRW" || cur === "VND") ? 0 : 2;
     return (cur === "TWD" ? "NT$" : S.CUR_NAME[cur] + " ") + Number(v).toLocaleString("zh-TW", { minimumFractionDigits: 0, maximumFractionDigits: d }); }
   function addMember(n) { n = cleanName(n); if (n && st.members.indexOf(n) < 0 && st.members.length < 30) st.members.push(n); return n; }
@@ -71,6 +71,46 @@
 
   /* ---- 貼上文字 ---- */
   // 貼上文字 → 先列出讀到的內容給使用者確認，按「加入」才寫進帳目（不會默默加進錯的帳）。
+  // 讀到的帳目預覽：按鈕寫出要加入幾筆、幾筆待確認；沒勾的留在清單標黃，不會默默消失
+  function preview(items, added, skipped) {
+    var box = el("div", { className: "pv" }), boxes = [];
+    function label() {
+      var on = boxes.filter(function (b) { return b.checked; }).length, off = boxes.length - on;
+      go.textContent = on ? "加入 " + on + " 筆" + (off ? "（另有 " + off + " 筆待確認）" : "") : "勾選後加入";
+      go.disabled = !on;
+    }
+    box.appendChild(el("p", { text: "讀到 " + items.length + " 筆，請確認後再加入：" }));
+    var ul = el("ul", { className: "preview" });
+    items.forEach(function (it) {
+      var cb = el("input", { type: "checkbox", checked: !it.presumed && !it.newNames.length });
+      boxes.push(cb); cb.addEventListener("change", function () { li.classList.toggle("pending", !cb.checked); label(); });
+      var who = it.among ? it.among.join("、") + " 分" : "全部人分";
+      var li = el("li", { className: cb.checked ? "" : "pending" }, [el("label", null, [cb,
+        el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
+        el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? "「" + it.payer + "」不在成員名單，確定是人名再勾選。" : "") + "原文：" + it.text })])]);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (added.length) box.appendChild(el("p", { text: "會新加入成員：" + added.join("、") + "。名字打錯的話，取消勾選或加入後在上面移除。" }));
+    var go = el("button", { type: "button", className: "btn" });
+    go.addEventListener("click", function () {
+      var n = 0, rest = [];
+      items.forEach(function (it, k) {
+        if (!boxes[k].checked) { rest.push(it); return; }
+        [it.payer].concat(it.among || []).forEach(addMember);
+        st.items.push({ desc: it.desc, payer: cleanName(it.payer), amount: it.amount, currency: it.currency, among: it.among ? it.among.map(cleanName) : null }); n++;
+      });
+      var done = el("p", { text: "已加入 " + n + " 筆。" + (rest.length ? "還有 " + rest.length + " 筆待確認，留在下面：確認後勾選加入，不要的可以不理。" : "") });
+      var restNames = added.filter(function (m) { return st.members.indexOf(m) < 0; });
+      var next = rest.length ? preview(rest, restNames, []) : null;
+      box.replaceWith(done); if (next) done.insertAdjacentElement("afterend", next);
+      // 文字框只留還沒加入的原文（待確認＋沒讀進來的行），再按一次解析也不會重複入帳
+      $("paste").value = rest.map(function (it) { return it.text; }).concat((skipped || []).map(function (x) { return x.text; })).join("\n");
+      all();
+    });
+    box.appendChild(go); label();
+    return box;
+  }
   $("parse").addEventListener("click", function () {
     noSave = false;
     var r = S.parseText($("paste").value, st.members, st.me, st.base), msg = $("parse-msg");
@@ -80,33 +120,7 @@
       r.skipped.push({ line: it.line, text: it.text, reason: "付款人名字不能用，請改名" }); return false;
     });
     if (st.members.length + r.added.length > 30) { msg.textContent = "成員最多 30 位，請先移除用不到的名字。"; return; }
-    if (r.items.length) {
-      msg.appendChild(el("p", { text: "讀到 " + r.items.length + " 筆，請確認後再加入：" }));
-      var ul = el("ul", { className: "preview" }), boxes = [];
-      r.items.forEach(function (it) {
-        var cb = el("input", { type: "checkbox", checked: !it.presumed && !it.newNames.length });
-        boxes.push(cb);
-        var who = it.among ? it.among.join("、") + " 分" : "全部人分";
-        ul.appendChild(el("li", null, [el("label", null, [cb,
-          el("span", { text: " " + it.payer + " 付 " + money(it.amount, it.currency) + "（" + it.desc + "），" + who }),
-          el("small", { text: (it.presumed ? "沒寫清楚誰付，先當作「" + it.payer + "」付的，確認後再勾選。" : it.newNames.length ? "「" + it.payer + "」不在成員名單，確定是人名再勾選。" : "") + "原文：" + it.text })])]));
-      });
-      msg.appendChild(ul);
-      if (r.added.length) msg.appendChild(el("p", { text: "會新加入成員：" + r.added.join("、") + "。名字打錯的話，取消勾選或加入後在上面移除。" }));
-      var go = el("button", { type: "button", className: "btn", text: "加入勾選的帳目" });
-      go.addEventListener("click", function () {
-        var n = 0;
-        r.items.forEach(function (it, k) {
-          if (!boxes[k].checked) return;
-          [it.payer].concat(it.among || []).forEach(addMember);
-          st.items.push({ desc: it.desc, payer: cleanName(it.payer), amount: it.amount, currency: it.currency, among: it.among ? it.among.map(cleanName) : null }); n++;
-        });
-        msg.textContent = ""; msg.appendChild(el("p", { text: "已加入 " + n + " 筆。" }));
-        if (n) $("paste").value = "";
-        all();
-      });
-      msg.appendChild(go);
-    }
+    if (r.items.length) msg.appendChild(preview(r.items, r.added, r.skipped));
     if (r.skipped.length) {
       msg.appendChild(el("p", { text: "有 " + r.skipped.length + " 行沒讀進來：" }));
       var ul2 = el("ul");
@@ -123,14 +137,21 @@
     st.items.forEach(function (it, i) {
       var d = el("input", { type: "text", value: it.desc, maxLength: 30, "aria-label": "第 " + (i + 1) + " 筆說明" });
       d.addEventListener("input", function () { it.desc = d.value; save(); });
-      var p = el("select", { "aria-label": "第 " + (i + 1) + " 筆誰付的" });
+      var p = el("select", { className: "pill-select", "aria-label": "第 " + (i + 1) + " 筆誰付的" });
       st.members.forEach(function (m) { p.appendChild(new Option(m, m, false, m === it.payer)); });
       p.addEventListener("change", function () { it.payer = p.value; calc(); });
       var a = el("input", { type: "text", inputMode: "decimal", value: it.amount ? String(it.amount) : "", className: "amt", "aria-label": "第 " + (i + 1) + " 筆金額" });
       a.addEventListener("input", function () { it.amount = num(a.value); calc(); });
-      var c = el("select", { "aria-label": "第 " + (i + 1) + " 筆幣別" });
+      var c = el("select", { className: "pill-select", "aria-label": "第 " + (i + 1) + " 筆幣別" });
       CURS.forEach(function (k) { c.appendChild(new Option(S.CUR_NAME[k], k, false, k === it.currency)); });
       c.addEventListener("change", function () { it.currency = c.value; drawRates(); calc(); });
+      // 幣別預設收起：是基準幣別時只顯示小按鈕「換幣別」，按了才出現選單（品管 M11）
+      var cbtn = null;
+      if (it.currency === st.base) {
+        c.hidden = true;
+        cbtn = el("button", { type: "button", className: "cur-btn", text: S.CUR_NAME[st.base] + "・換幣別", "aria-label": "第 " + (i + 1) + " 筆換幣別" });
+        cbtn.addEventListener("click", function () { cbtn.hidden = true; c.hidden = false; c.focus(); });
+      }
       var who = el("details", { className: "among" }, [el("summary", { text: it.among ? it.among.join("、") : "全部人" })]);
       st.members.forEach(function (m) {
         var cb = el("input", { type: "checkbox", checked: !it.among || it.among.indexOf(m) >= 0 });
@@ -143,7 +164,7 @@
       });
       var x = el("button", { type: "button", className: "del", text: "×", "aria-label": "刪除第 " + (i + 1) + " 筆" });
       x.addEventListener("click", function () { st.items.splice(i, 1); all(); });
-      body.appendChild(el("tr", null, [el("td", null, [d]), el("td", null, [p]), el("td", null, [a, c]), el("td", null, [who]), el("td", null, [x])]));
+      body.appendChild(el("tr", null, [el("td", null, [d]), el("td", { className: "payer" }, [el("span", { className: "lbl", text: "誰付" }), p]), el("td", { className: "amtcell" }, [a, cbtn, c]), el("td", null, [who]), el("td", null, [x])]));
     });
   }
   $("add-item").addEventListener("click", function () {
@@ -197,7 +218,7 @@
     var foreign = Object.keys(st.rates).filter(function (c) { return st.items.some(function (it) { return it.currency === c; }); });
     if (foreign.length) t.push("匯率：" + foreign.map(function (c) { return "1 " + S.CUR_NAME[c] + "＝" + st.rates[c] + " 台幣"; }).join("、"));
     t.push(""); t.push("明細："); st.items.forEach(function (it) { t.push("・" + (it.desc || "支出") + " " + money(it.amount, it.currency) + "（" + it.payer + " 付" + (it.among ? "，" + it.among.join("、") + " 分" : "") + "）"); });
-    t.push(""); t.push("用 Sumpan 算盤分帳結算算的 getsumpan.github.io/split/");
+    t.push(""); t.push("用 Sumpan 算盤分帳結算算的 https://getsumpan.github.io/split/");
     return t.join("\n");
   }
   $("copy").addEventListener("click", function () {

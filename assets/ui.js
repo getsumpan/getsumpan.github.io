@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var fmt = function (n) { return Math.round(n).toLocaleString("zh-TW"); };
   var money = function (n) { return "NT$" + fmt(n); };
-  var parse = function (s) { s = String(s).replace(/[,，\s元]/g, ""); var v = Number(s); return isFinite(v) && v > 0 ? v : 0; };
+  var parse = window.SumpanNum.parse;
   var BEADS = 20;
 
   function rod(svg, value, max) {
@@ -66,11 +66,19 @@
       return "<tr><td>" + x[0] + "</td><td>" + (x[1] < 0 ? "−" + fmt(-x[1]) : fmt(x[1])) + "</td></tr>";
     }).join("");
   }
+  // 手機：結果在畫面外時，底部固定一條小結果列，點了捲到結果（品管 M5）
+  var res = document.querySelector("section.result"), bar = document.createElement("button");
+  bar.type = "button"; bar.className = "sticky-res";
+  document.body.appendChild(bar);
+  bar.addEventListener("click", function () { res.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  function chk() { var r = res.getBoundingClientRect(); bar.classList.toggle("on", r.top > window.innerHeight); }   // 結果還在下方才顯示
+  window.addEventListener("scroll", chk, { passive: true }); window.addEventListener("resize", chk); setTimeout(chk, 0);
+  var run0 = run; run = function () { run0(); bar.textContent = $("verdict").textContent + "　看明細 ↓"; };
   f.addEventListener("input", run);
   f.addEventListener("change", run);
   f.addEventListener("submit", function (e) { e.preventDefault(); });
   Array.prototype.forEach.call(f.querySelectorAll('input[type="text"]'), function (el) {
-    el.addEventListener("blur", function () { var v = parse(el.value); el.value = v ? fmt(v) : "0"; });
+    el.addEventListener("blur", function () { if (window.SumpanNum.bad(el.value)) return; var v = parse(el.value); el.value = v ? fmt(v) : "0"; });   // 看不懂的保留原字並提示
     el.addEventListener("focus", function () { el.select(); });
   });
   run();
