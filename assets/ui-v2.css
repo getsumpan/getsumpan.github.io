@@ -321,3 +321,9 @@ details.adv>summary:focus-visible{outline:3px solid var(--jade);outline-offset:3
 .prose table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem}
 .prose th,.prose td{border-bottom:1px solid rgba(30,36,33,.12);padding:.45rem .5rem;text-align:left}
 .prose td.n,.prose th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* sub:v1 電子報訂閱入口 */
+.sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:14px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-md,12px);font-size:15px;line-height:1.5}
+.sub a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--jade-soft);color:var(--jade);font-weight:700;text-decoration:none;white-space:nowrap}
+.sub a:active{transform:scale(.97)}
+.sub small{flex-basis:100%;color:var(--muted);font-size:13px}
