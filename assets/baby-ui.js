@@ -52,7 +52,7 @@
   function events(inp, r) {   // [月序, 行事曆標題, 說明]
     var ev = [], by = inp.birth.y;
     ev.push([1, "出生登記", "出生後 60 日內到戶政事務所辦出生登記，並申請" + (inp.care0 !== "home" && inp.careStart <= 1 ? "托育補助" : "未滿 2 歲育兒津貼（戶籍地公所或線上），60 日內申請才能從出生當月起領")]);
-    if (by >= B.P.birthSubsidyFrom) ev.push([1, "生育給付申請", inp.mom.work !== "none" ? "媽媽向勞保局申請勞保生育給付，生育補助一併發給" : "媽媽有國保：申請國保生育給付時，生育補助一併發給；未參加社會保險：向戶政事務所（一站式）或勞保局申請生育補助"]);
+    if (by >= B.P.birthSubsidyFrom) ev.push([1, "生育給付申請", inp.mom.work !== "none" ? "媽媽向勞保局申請勞保生育給付，生育補助一併發給" : "媽媽有參加社會保險（國保、公保、農保等）：申請生育給付時，生育補助一併發給；未參加社會保險：向戶政事務所（一站式）或勞保局申請生育補助"]);
     ["mom", "dad"].forEach(function (k) {
       var p = inp[k]; if (!p.leave || p.work !== "co") return;
       var nm = k === "mom" ? "媽媽" : "爸爸";
@@ -60,8 +60,9 @@
       ev.push([p.start, "育嬰津貼申請", nm + "留停開始後，到勞保局 e 化服務系統申請育嬰留職停薪津貼"]);
     });
     if (inp.care0 !== "home") ev.push([inp.careStart, "托育補助申請", "送托後 15 日內申請托育補助（托嬰中心協助，或向居家托育服務中心申請）"]);
+    else if (inp.care2 === "stay") ev.push([26, "托育補助申請", "2 歲後送準公共保母：送托後 15 日內向居家托育服務中心申請托育補助"]);
     if (inp.care2 === "home") ev.push([25, "育兒津貼續辦", "滿 2 歲：滿 2 歲當月仍領育兒津貼或托育補助者，免重新申請；請確認已接續，未接續者向戶籍地公所申請（當年 12/31 前可補申請）"]);
-    if (inp.care2 === "stay") ev.push([37, "育兒津貼續辦", "滿 3 歲：不再送托者，向戶籍地公所申請 2 歲以上育兒津貼"]);
+    if (inp.care2 === "stay") ev.push([37, "育兒津貼續辦", "滿 3 歲：確認 2 歲以上育兒津貼已接續，未接續者向戶籍地公所申請"]);
     if (inp.care2 !== "cheap") ev.push([B.idxOf(by, inp.birth.m, r.y5, 8), "幼兒園補助", "學齡滿 5 歲：育兒津貼改為 5 歲就學補助，依幼兒園通知辦理"]);
     var CODE = { "出生登記": "birth", "生育給付申請": "birthpay", "育嬰假申請": "leave", "育嬰津貼申請": "leavepay", "托育補助申請": "care", "育兒津貼續辦": "age2", "幼兒園補助": "age5" }, seen = {};
     ev.forEach(function (e) { var c = CODE[e[1]] || "x"; seen[c] = (seen[c] || 0) + 1; e[3] = c + seen[c]; });
@@ -79,7 +80,7 @@
     $("big-label").textContent = old ? "從這個月起到上大班前，還能領" : "從懷孕到上大班前，大約可領";
     $("total").textContent = money(old ? r.fromNow : r.total);
     var born = r.todayIdx > 1, s = [];
-    if (r.credit) s.push("其中托育補助 " + money(r.credit) + "（按月撥付，實際托育費較低時按實際金額），其他補助 " + money(r.cash) + "。");
+    if (r.credit && !old) s.push("其中托育補助 " + money(r.credit) + "（按月撥付，實際托育費較低時按實際金額），其他補助 " + money(r.cash) + "。");
     if (r.finished) s.push("孩子已過學齡 5 歲，這些補助都已結束。");
     else if (old) s.push("2023 年以前出生：過去月份依當時規定，金額與現在不同，所以只算從這個月起。");
     else if (born) s.push("從這個月起還能領 " + money(r.fromNow) + "。");
@@ -88,6 +89,8 @@
     $("sum").textContent = s.join("");
     // 分項
     var rows = $("rows"); rows.textContent = "";
+    if (old) rows.appendChild(row("2023 年以前出生", "過去月份依當時規定，只在下方「每個階段每月領多少」列出從這個月起的金額", ""));
+    else {
     if (r.A) rows.appendChild(row("生育給付＋生育補助", r.Agive ? "勞保生育給付 " + money(r.Agive) + "（投保薪資 × 2 個月" + (inp.multiples > 1 ? " × " + inp.multiples + " 胎" : "") + "）＋補助 " + money(r.A - r.Agive) + "，合計每胎 10 萬" : "每胎合計 10 萬", money(r.A)));
     ["mom", "dad"].forEach(function (k) {
       var p = inp[k], nm = k === "mom" ? "媽媽" : "爸爸"; if (!p.leave) return;
@@ -99,11 +102,12 @@
     if (r.C2) rows.appendChild(row("托育補助（按月撥付）", (inp.care0 === "public" ? "公共托育" : "準公共") + "每月 " + F.num(B.P.care[inp.care0 === "public" ? "public" : "quasi"][o]) + (inp.care2 === "stay" ? "，延長到 3 歲" : "") + "；實際托育費較低時按實際金額", money(r.C2)));
     if (inp.care2 === "cheap") rows.appendChild(row("2 歲以上育兒津貼", "讀公立、非營利或準公共幼兒園改繳平價學費，不領育兒津貼", money(0)));
     else if (r.D) rows.appendChild(row("2 歲以上育兒津貼", "每月 " + F.num(a[o]) + "，領到 " + r.y5 + " 年 7 月（之後改為 5 歲就學補助）", money(r.D)));
+    }
     // 階段
     var ph = $("phases"); ph.textContent = "";
-    if (r.A) ph.appendChild(row("出生（一次）", "生育給付＋生育補助", money(r.A)));
+    if (r.A && r.todayIdx <= 1) ph.appendChild(row("出生（一次）", "生育給付＋生育補助", money(r.A)));
     var keys = Object.keys(r.months).map(Number).sort(function (x, y) { return x - y; }), seg = null;
-    function flush() { if (!seg) return; var tr = row("第 " + seg.a + (seg.b > seg.a ? "–" + seg.b : "") + " 個月", ymText(inp, seg.a) + (seg.b > seg.a ? "–" + ymText(inp, seg.b) : "") + "：" + seg.what, money(seg.v));
+    function flush() { if (!seg || (old && seg.b < r.todayIdx)) return; if (old) seg.a = Math.max(seg.a, r.todayIdx); var tr = row("第 " + seg.a + (seg.b > seg.a ? "–" + seg.b : "") + " 個月", ymText(inp, seg.a) + (seg.b > seg.a ? "–" + ymText(inp, seg.b) : "") + "：" + seg.what, money(seg.v));
       if (seg.b < r.todayIdx) tr.className = "past"; if (seg.a <= r.todayIdx && r.todayIdx <= seg.b) tr.className = "now"; ph.appendChild(tr); }
     keys.forEach(function (k) {
       var x = r.months[k], v = x.B + x.C1 + x.C2 + x.D, what = [x.B ? "育嬰津貼" : "", x.C1 ? "育兒津貼" : "", x.C2 ? "托育補助" : "", x.D ? "育兒津貼" : ""].filter(Boolean).join("＋");
