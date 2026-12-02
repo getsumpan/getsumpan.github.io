@@ -60,7 +60,7 @@
 </section>
 
 <section class="q" data-q="order">
-<div class="f"><span id="o-l">這是第幾個孩子？<small>第 2 個起每月多 1,000 元</small></span>
+<div class="f"><span id="o-l">這是第幾個孩子？<small>第 2 個每月多 1,000 元，第 3 個以上多 2,000 元</small></span>
 <div class="seg" role="radiogroup" aria-labelledby="o-l">
 <label><input type="radio" name="order" value="1" checked><span>第 1 個</span></label><label><input type="radio" name="order" value="2"><span>第 2 個</span></label>
 <label><input type="radio" name="order" value="3"><span>第 3 個以上</span></label></div></div>
@@ -70,7 +70,7 @@
 <section class="q" data-q="leave">
 <h2>育嬰留職停薪</h2>
 <div class="f" id="mom-work-row"><label for="mom-work">媽媽的加保方式</label><select id="mom-work"><option value="co" selected>公司加保，就保滿 1 年</option><option value="co_new">公司加保，未滿 1 年</option><option value="union">職業工會或其他</option></select></div>
-<div class="f" id="mom-leave-row"><label for="mom-leave">媽媽請育嬰假幾個月<small>每位家長最多領 6 個月津貼</small></label><input id="mom-leave" data-stepper data-derived min="0" max="6" type="number" inputmode="numeric" step="1" value="6"></div>
+<div class="f" id="mom-leave-row"><label for="mom-leave">媽媽請育嬰假幾個月<small>每名子女、每位家長最長 6 個月；雙胞胎請洽勞保局</small></label><input id="mom-leave" data-stepper data-derived min="0" max="6" type="number" inputmode="numeric" step="1" value="6"></div>
 <div class="f" id="mom-start-row"><label for="mom-start">媽媽從寶寶第幾個月開始請<small>產假 8 週後，通常第 3 個月</small></label><input id="mom-start" data-stepper min="1" max="36" type="number" inputmode="numeric" step="1" value="3"></div>
 <div class="f" id="dad-work-row"><label for="dad-work">爸爸的加保方式</label><select id="dad-work"><option value="co" selected>公司加保，就保滿 1 年</option><option value="co_new">公司加保，未滿 1 年</option><option value="union">職業工會或其他</option></select></div>
 <div class="f" id="dad-leave-row"><label for="dad-leave">爸爸請育嬰假幾個月</label><input id="dad-leave" data-stepper data-derived min="0" max="6" type="number" inputmode="numeric" step="1" value="0"></div>
@@ -83,7 +83,7 @@
 <label><input type="radio" name="care0" value="home" checked><span>自己或家人帶</span></label><label><input type="radio" name="care0" value="public"><span>公共托育</span></label>
 <label><input type="radio" name="care0" value="quasi"><span>準公共保母、托嬰</span></label></div></div>
 <div class="f" id="cs-row" hidden><label for="cs">寶寶第幾個月開始送托<small>每週送托 30 小時以上才有托育補助</small></label><input id="cs" data-stepper data-derived min="2" max="23" type="number" inputmode="numeric" step="1" value="7"></div>
-<div class="f"><label for="care2">2 歲後</label><select id="care2"><option value="home" selected>在家，或讀私立幼兒園（非準公共）</option><option value="cheap">讀公立、非營利或準公共幼兒園</option><option value="stay">繼續公共或準公共托育，到 3 歲</option></select></div>
+<div class="f"><label for="care2">2 歲後</label><select id="care2"><option value="home" selected>在家，或讀私立幼兒園（非準公共）</option><option value="cheap">讀公立、非營利或準公共幼兒園</option><option value="stay">續留公共或準公共托育，或送準公共保母，到 3 歲</option></select></div>
 </section>
 <section class="q" data-q="more">
 <h2>胎數</h2>
@@ -109,7 +109,7 @@
 </details>
 <details class="how"><summary>應辦事項與提醒</summary>
 <table class="list"><thead><tr><th>時間</th><th>事項與辦理地點</th></tr></thead><tbody id="todo"></tbody></table>
-<div class="row"><button type="button" id="ics">加入手機行事曆</button></div>
+<div class="row"><button type="button" class="btn" id="ics">加入手機行事曆</button></div>
 <p class="note">行事曆標題不含金額；加入後可能同步到你的 iCloud 或 Google 帳號。LINE 內建瀏覽器可能無法下載，請改用瀏覽器開啟。</p>
 </details>
 
@@ -125,7 +125,8 @@
 </ul><b>請注意</b><ul>
 <li>本工具依公開資料估算，實際金額以勞動部、衛生福利部、教育部及地方政府核定為準。</li>
 <li>投保薪資用你填的薪水套分級表估算；官方用留停前 6 個月平均月投保薪資。</li>
-<li>生育補助對象為本國籍生母；生母非本國籍者請洽勞保局。</li>
+<li>生育補助對象：有參加社會保險者為本國籍女性（含與本國人結婚之外國籍配偶）；未參加社會保險者為本國籍新生兒之生母。</li>
+<li>雙胞胎以上：父母可同時以不同子女請領育嬰津貼；本工具每位家長以 6 個月估算，實際請洽勞保局。</li>
 <li>你填的資料只存在這支手機的瀏覽器，不會上傳；可按「清除這支手機的資料」刪除。</li>
 </ul></div>
 </section>
@@ -134,11 +135,11 @@
 <section class="narrow prose">
 <h2>補助項目與金額（2026 年）</h2>
 <table class="list"><thead><tr><th>項目</th><th>補助金額</th><th>辦理地點</th></tr></thead><tbody>
-<tr><td>生育給付＋生育補助</td><td>每胎合計 10 萬元；雙胞胎 20 萬元</td><td>媽媽有勞保：勞保局合併發給，不用另外申請；其他：戶政事務所一站式或勞保局</td></tr>
-<tr><td>育嬰留職停薪津貼</td><td>投保薪資 8 成，每位家長最長 6 個月；父母可同時請</td><td>勞保局 e 化服務系統</td></tr>
+<tr><td>生育給付＋生育補助</td><td>每胎合計 10 萬元；雙胞胎 20 萬元</td><td>有勞保或國保：申請生育給付時，補助一併發給；未參加社會保險：戶政事務所一站式或勞保局</td></tr>
+<tr><td>育嬰留職停薪津貼</td><td>投保薪資 8 成（以留停前 6 個月平均月投保薪資計）；就保滿 1 年、子女滿 3 歲前；每名子女每位家長最長 6 個月，父母可同時請</td><td>勞保局 e 化服務系統</td></tr>
 <tr><td>未滿 2 歲育兒津貼</td><td>第 1 名 5,000、第 2 名 6,000、第 3 名以上 7,000 元／月</td><td>戶籍地公所或線上申辦</td></tr>
 <tr><td>未滿 2 歲托育補助</td><td>公共托育 7,000 元起、準公共 13,000 元起／月（第 2 名起加發）</td><td>托嬰中心協助，或向居家托育服務中心申請</td></tr>
-<tr><td>2 歲至未滿 5 歲育兒津貼</td><td>第 1 名 5,000、第 2 名 6,000、第 3 名以上 7,000 元／月</td><td>滿 2 歲時已領未滿 2 歲津貼者自動接續；其他向戶籍地公所申請</td></tr>
+<tr><td>2 歲至未滿 5 歲育兒津貼</td><td>第 1 名 5,000、第 2 名 6,000、第 3 名以上 7,000 元／月</td><td>滿 2 歲當月仍領育兒津貼或托育補助者免重新申請；其他向戶籍地公所申請</td></tr>
 </tbody></table>
 <h2>申請期限</h2>
 <ul>
@@ -152,7 +153,7 @@
 <h2>跟官方說明差在哪</h2>
 <ul>
 <li>把勞動部、衛福部、教育部的補助放在同一張時間軸，看得到每個月領什麼。</li>
-<li>自動判斷育嬰假和育兒津貼、托育補助能不能同時領。</li>
+<li>育嬰津貼可與育兒津貼、托育補助同時領，已合併計算。</li>
 <li>提醒申請期限，可一鍵加入手機行事曆。</li>
 </ul>
 <p class="note">依據：勞動部新聞稿（2026-08-28、2025-09-18）與擴大生育補助方案；就業保險法第 19-2 條；勞保局投保薪資分級表（115、116 年）；衛生福利部未滿 2 歲育兒津貼及托育補助、延長 2 至 3 歲托育補助；教育部 2 歲以上未滿 5 歲育兒津貼。最後查核：2026-12-02。<br>諮詢：衛福部 1957 福利諮詢專線。</p>
