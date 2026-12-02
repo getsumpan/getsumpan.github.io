@@ -2,9 +2,10 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-9g/M6bxL5bybdHjH4GVNAHOBeRZdVrUmq2W9lhTNWUQ='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com https://sumpan-unlock.getsumpan.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light">
 <script src="../assets/guard.js"></script>
 <title>股利合併 vs 28% 分離課稅試算（115 年度）｜Sumpan 算盤</title>
 <meta name="description" content="免費線上試算：填薪資、利息、股利，馬上比較股利合併計稅與 28% 分離課稅的稅額。115、114 年度數字，資料不離開你的瀏覽器。">
@@ -16,11 +17,7 @@
 <meta property="og:url" content="https://getsumpan.github.io/dividend-tax/">
 <meta property="og:locale" content="zh_TW">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap">
-<link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="../assets/ui-v2.css">
+<link rel="stylesheet" href="../assets/wf.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"股利合併 vs 分離課稅試算","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"zh-TW","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0af7157a9fa9472f82d9f82ff28b09f7"}'></script>
 <!-- seo:v1 -->
@@ -29,93 +26,132 @@
 <meta property="og:image:height" content="675">
 <meta name="twitter:card" content="summary_large_image">
 </head>
-<body>
-<header class="site"><div class="wrap">
+<body class="v4">
+<header class="site4 glass"><div class="wrap">
 <a class="mark" href="../" aria-label="Sumpan 算盤 首頁"><svg class="logo" height="26" viewBox="0 -78 365 100" aria-hidden="true"><path d="M27.44140625 1.26953125C41.89453125 1.26953125 51.66015625 -5.859375 51.66015625 -16.455078125C51.66015625 -24.12109375 46.6796875 -28.564453125 36.083984375 -30.517578125L25.732421875 -32.421875C22.16796875 -33.10546875 20.166015625 -34.521484375 20.166015625 -36.669921875C20.166015625 -39.208984375 22.705078125 -41.11328125 27.099609375 -41.11328125C31.54296875 -41.11328125 34.765625 -38.427734375 34.86328125 -34.814453125H50.341796875C50.048828125 -45.80078125 40.91796875 -52.63671875 26.513671875 -52.63671875C12.158203125 -52.63671875 3.41796875 -46.09375 3.41796875 -35.888671875C3.41796875 -27.734375 8.837890625 -22.509765625 18.994140625 -20.703125L28.3203125 -19.04296875C32.421875 -18.310546875 34.5703125 -16.943359375 34.5703125 -14.697265625C34.5703125 -12.109375 31.8359375 -10.302734375 27.197265625 -10.302734375C22.265625 -10.302734375 19.287109375 -12.6953125 18.798828125 -16.50390625H2.24609375C3.173828125 -5.517578125 13.18359375 1.26953125 27.44140625 1.26953125Z M72.76953125 1.123046875C80.533203125 1.123046875 85.7578125 -2.44140625 89.17578125 -8.349609375V0.0H105.77734375V-51.5625H88.98046875V-23.53515625C88.98046875 -16.50390625 85.5625 -13.232421875 80.240234375 -13.232421875C74.91796875 -13.232421875 71.841796875 -16.552734375 71.841796875 -22.65625V-51.5625H55.044921875V-19.140625C55.044921875 -6.4453125 61.587890625 1.123046875 72.76953125 1.123046875Z M111.65234375 0.0H128.44921875V-30.029296875C128.44921875 -35.7421875 131.818359375 -39.0625 136.408203125 -39.0625C140.94921875 -39.0625 144.025390625 -35.83984375 144.025390625 -30.810546875V0.0H160.08984375V-30.37109375C160.08984375 -35.595703125 163.1171875 -39.0625 167.90234375 -39.0625C172.443359375 -39.0625 175.666015625 -36.083984375 175.666015625 -30.615234375V0.0H192.51171875V-34.326171875C192.51171875 -45.80078125 185.236328125 -52.685546875 175.080078125 -52.685546875C167.70703125 -52.685546875 161.1640625 -49.0234375 158.52734375 -42.28515625C156.427734375 -49.0234375 150.470703125 -52.685546875 143.5859375 -52.685546875C136.896484375 -52.685546875 130.79296875 -49.267578125 127.814453125 -41.89453125V-51.5625H111.65234375Z M198.337890625 20.41015625H215.134765625V-7.666015625H215.330078125C218.015625 -1.953125 223.09375 1.123046875 229.880859375 1.123046875C243.40625 1.123046875 252.146484375 -9.5703125 252.146484375 -25.87890625C252.146484375 -41.650390625 243.064453125 -52.685546875 230.02734375 -52.685546875C223.337890625 -52.685546875 218.259765625 -50.048828125 215.18359375 -44.82421875H214.939453125V-51.5625H198.337890625ZM225.14453125 -12.3046875C218.796875 -12.3046875 214.451171875 -17.626953125 214.451171875 -25.87890625C214.451171875 -34.033203125 218.796875 -39.306640625 225.14453125 -39.306640625C231.345703125 -39.306640625 235.154296875 -34.27734375 235.154296875 -25.87890625C235.154296875 -17.3828125 231.345703125 -12.3046875 225.14453125 -12.3046875Z M271.693359375 0.87890625C278.96875 0.87890625 283.607421875 -1.66015625 286.68359375 -7.2265625H286.87890625V0.0H303.28515625V-34.716796875C303.28515625 -46.09375 295.033203125 -52.685546875 280.04296875 -52.685546875C265.1015625 -52.685546875 256.654296875 -46.044921875 255.921875 -34.86328125H271.546875C271.888671875 -38.37890625 274.76953125 -40.625 279.45703125 -40.625C283.900390625 -40.625 286.634765625 -38.525390625 286.634765625 -35.44921875V-35.205078125C286.634765625 -32.12890625 283.265625 -31.396484375 274.037109375 -30.615234375C263.05078125 -29.736328125 254.017578125 -25.9765625 254.017578125 -14.404296875C254.017578125 -4.150390625 261.390625 0.87890625 271.693359375 0.87890625ZM276.8203125 -10.107421875C272.71875 -10.107421875 269.935546875 -12.01171875 269.935546875 -15.185546875C269.935546875 -18.5546875 273.158203125 -20.41015625 277.650390625 -21.09375C281.80078125 -21.77734375 284.974609375 -22.412109375 286.78125 -23.2421875V-18.5546875C286.78125 -13.4765625 282.435546875 -10.107421875 276.8203125 -10.107421875Z M325.95703125 -28.02734375C325.95703125 -35.05859375 329.375 -38.330078125 334.697265625 -38.330078125C340.01953125 -38.330078125 343.095703125 -35.009765625 343.095703125 -28.90625V0.0H359.892578125V-32.421875C359.892578125 -45.1171875 353.349609375 -52.685546875 342.16796875 -52.685546875C334.404296875 -52.685546875 329.1796875 -49.12109375 325.76171875 -43.212890625V-51.5625H309.16015625V0.0H325.95703125Z" fill="currentColor"/><circle class="coin" cx="224.85" cy="-25.80" r="10.2" fill="#E8A93A"/></svg><span class="zh" aria-hidden="true">算盤</span></a>
-<nav class="main" aria-label="主選單"><a href="../dividend-tax/" aria-current="page">股利試算</a><a href="../nhi-premium/">補充保費</a><a href="../labor-pension/">勞退自提</a><a href="../split/">分帳結算</a><a href="../long-term-care/">長照補助</a><a href="../baby-benefits/">育兒補助</a><a href="../guide/">教學</a><a href="../faq/">常見問題</a><a href="../refund/">退款政策</a></nav>
+<nav aria-label="主選單"><a href="../faq/">常見問題</a></nav>
 </div></header>
-<main>
-<div class="wrap">
-<h1>股利該合併計稅，還是 28% 分離課稅？</h1>
-<p class="lede">填股利和薪水，馬上知道哪種報法比較省。資料不上傳。</p>
+<!-- v4 工具頁內容（來源 webfull/site-draft/dividend-tax.html；由 build_site.page_v4 包上頂欄、頁尾） -->
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<div class="calc">
-<form class="inputs" id="f" novalidate>
-<fieldset class="first">
-<legend class="sr-only">基本資料</legend>
-<div class="f"><label for="div">股利所得<small>全年合計（54C 扣繳憑單）</small></label><input id="div" name="div" data-range="3000000,10000" type="text" inputmode="numeric" value="600,000"></div>
-<div class="f"><label for="w1">本人薪資收入</label><input id="w1" name="w1" data-range="3000000,10000" type="text" inputmode="numeric" value="800,000"></div>
-<div class="f"><span id="m-l">有配偶一起申報嗎</span>
-<div class="seg" role="radiogroup" aria-labelledby="m-l">
-<label><input type="radio" name="married" value="0" checked><span>沒有</span></label>
-<label><input type="radio" name="married" value="1"><span>有</span></label></div></div>
-<div class="f" id="w2-row" hidden><label for="w2">配偶薪資收入</label><input id="w2" name="w2" data-range="3000000,10000" type="text" inputmode="numeric" value="0"></div>
-</fieldset>
-<details class="adv"><summary>進階（選填）<small>年度、家人人數、利息（預設 2 萬）、其他所得</small></summary>
-<div class="f"><label for="year">所得年度<small>115 年度：2027 年 5 月申報</small></label>
-<select id="year" name="year"><option value="115" selected>115 年度</option><option value="114">114 年度</option></select></div>
-<div class="f"><label for="n">未滿 70 歲的人數<small>含本人、配偶、受扶養親屬</small></label><input id="n" data-stepper max="20" name="n" type="number" inputmode="numeric" min="0" step="1" value="1"></div>
-<div class="f"><label for="n70">70 歲以上的人數<small>限本人、配偶、直系尊親屬</small></label><input id="n70" data-stepper max="20" name="n70" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
-<div class="f"><label for="kids">其中未成年子女人數<small>未滿 18 歲、由你扶養，已含在上方人數內</small></label><input id="kids" data-stepper max="20" name="kids" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
-<p class="note" id="kids-hint" hidden>子女人數超過可扶養人數，多出的不計。請確認子女已算進「未滿 70 歲的人數」。</p>
-<p class="note" id="heads-hint" hidden>有配偶時，兩欄人數合計至少 2 人（本人＋配偶）。</p>
-<div class="f"><label for="interest">利息所得<small>不含郵局存簿免稅利息</small></label><input id="interest" name="interest" data-range="300000,1000" type="text" inputmode="numeric" value="20,000"></div>
-<div class="f"><label for="other">其他所得<small>租賃、執行業務等淨額</small></label><input id="other" name="other" data-range="1000000,10000" type="text" inputmode="numeric" value="0"></div>
-</details>
-</form>
+<main class="wrap">
+  <h1>股利報稅</h1>
+  <p class="lead">點數字改成你的</p>
 
-<section class="result" aria-live="polite" aria-label="試算結果">
-<p class="verdict" id="verdict"></p>
-<p class="verdict-sub" id="verdict-sub"></p>
-<div class="rod a"><div class="lbl"><span>合併計稅</span><b id="ta"></b></div><svg id="rod-a" viewBox="0 0 400 30" aria-hidden="true"></svg></div>
-<div class="rod b"><div class="lbl"><span>28% 分離課稅</span><b id="tb"></b></div><svg id="rod-b" viewBox="0 0 400 30" aria-hidden="true"></svg></div>
-<p class="scale" id="scale"></p>
-<details class="how"><summary>看計算過程</summary>
-<table class="steps"><tbody id="steps"></tbody></table>
-</details>
-<div class="warnbox"><b>沒有算到的項目</b><ul><li>列舉扣除額</li><li>特別扣除額：身障、長照、幼兒、房租、教育學費</li><li>夫妻各類所得分開計稅</li><li>最低稅負制</li></ul>有以上情況，實際稅額可能更低。結果僅供參考，以財政部電子申報系統為準。</div>
-<!-- sub:v1 --><p class="sub"><span>稅制變動、報稅季提醒，寄到你的信箱</span><a href="https://getsumpan.substack.com/subscribe" target="_blank" rel="noopener">免費訂閱</a><small>電子報由 Substack 寄送，隨時可退訂。</small></p>
-</section>
-</div>
+  <div class="tool">
+    <div class="col">
+      <section class="basic" aria-label="基本資料">
+        <div class="rows">
+          <div class="row"><span>股利所得</span><button class="blank" type="button" data-f="div">60 萬</button></div>
+          <div class="row"><span>薪資所得</span><button class="blank" type="button" data-f="w1">80 萬</button></div>
+          <div class="row"><span>申報方式</span><button class="blank" type="button" data-f="married">單身</button></div>
+          <div class="row" id="sp-part" hidden><span>配偶薪資</span><button class="blank" type="button" data-f="w2">0</button></div>
+        </div>
+      </section>
 
-<section class="upsell narrow">
-<h2>想算得更完整？</h2>
-<p>同樣的計算也有試算表版本，公式全公開，可存在自己的電腦或 Google 雲端硬碟。</p>
-<ul>
-<li><a href="https://frostbite765.gumroad.com/l/dividend-tax-tw-free">免費精簡版試算表</a>：計算範圍與本頁相同。</li>
-<li><a href="https://frostbite765.gumroad.com/l/dividend-tax-tw">完整版試算表 NT$290</a>：另含列舉與特別扣除額、受扶養親屬薪資、逐筆配息的二代健保補充保費、股利 0–1,000 萬元敏感度表。購買後 7 天內可退款。第一次買請看<a href="../buy/">怎麼買</a>。</li>
-</ul>
-<h2>怎麼看這個結果</h2>
-<ul>
-<li><b>合併計稅</b>：股利併入綜合所得，再用股利的 8.5% 抵減稅額（每戶上限 8 萬元，抵不完可退稅）。</li>
-<li><b>分離課稅</b>：股利另外按 28% 計稅。</li>
-<li><b>怎麼選</b>：115 年度綜合所得淨額（含股利）在 519 萬元以下（30% 級距內），合併計稅通常較省；進到 40% 級距，分離課稅才可能較省。</li>
-<li><b>有配偶時</b>：自動比較「全部合併」「本人薪資分開」「配偶薪資分開」三種算法，取稅額最低者。</li>
-</ul>
-<h3>使用的稅制數字</h3>
-<ul class="note">
-<li>115 年度：免稅額 10.1 萬（70 歲以上 15.15 萬）、標準扣除額 13.6 萬（有配偶 27.2 萬）、薪資特別扣除額 22.7 萬。</li>
-<li>級距上限：61 萬／138 萬／277 萬／519 萬。</li>
-<li>每人基本生活費：114 年度 21.3 萬、115 年度 22 萬（財政部 2026/12/1 公告）。</li>
-<li>子女免稅額：115 年度起未成年子女每人 15.15 萬；年度中滿 18 歲者，以財政部申報說明為準。</li>
-<li>最後查核：2026-12-02。</li>
-</ul>
-</section>
-</div>
+      <details class="more" id="more">
+        <summary>讓結果更準</summary>
+        <div class="rows">
+          <div class="row"><span>所得年度</span><button class="blank" type="button" data-f="year">115 年度</button></div>
+          <div class="row"><span>未滿 70 歲人數</span><button class="blank" type="button" data-f="n">1 人</button></div>
+          <div class="row"><span>70 歲以上人數</span><button class="blank" type="button" data-f="n70">0 人</button></div>
+          <div class="row"><span>未成年子女</span><button class="blank" type="button" data-f="kids">0 人</button></div>
+          <div class="row"><span>利息所得</span><button class="blank" type="button" data-f="interest">2 萬</button></div>
+          <div class="row"><span>其他所得</span><button class="blank" type="button" data-f="other">0</button></div>
+        </div>
+        <p class="note" id="kids-hint" hidden>子女多於可扶養人數，多的不計。</p>
+        <p class="note" id="heads-hint" hidden>有配偶時至少 2 人。</p>
+      </details>
 
+      <section class="paidsec" aria-label="完整版功能">
+        <h2 class="h2">完整版</h2>
+        <div class="lock-row" data-paid="deps"><span class="lk" aria-hidden="true"></span><div><b>親屬薪資</b><small>最多 2 位</small></div></div>
+        <div class="paid-body" data-body="deps" hidden><div class="rows">
+          <div class="row"><span>親屬 1 薪資</span><button class="blank" type="button" data-f="w3">0</button></div>
+          <div class="row"><span>親屬 2 薪資</span><button class="blank" type="button" data-f="w4">0</button></div>
+        </div></div>
+
+        <div class="lock-row" data-paid="ded"><span class="lk" aria-hidden="true"></span><div><b>列舉與特別扣除額</b><small>身障、長照、幼兒、房租、學費</small></div></div>
+        <div class="paid-body" data-body="ded" hidden><div class="rows">
+          <div class="row"><span>列舉扣除額</span><button class="blank" type="button" data-f="item">0</button></div>
+          <div class="row"><span>身心障礙人數</span><button class="blank" type="button" data-f="dis">0 人</button></div>
+          <div class="row"><span>長期照顧人數</span><button class="blank" type="button" data-f="ltc">0 人</button></div>
+          <div class="row"><span>6 歲以下幼兒</span><button class="blank" type="button" data-f="pre">0 人</button></div>
+          <div class="row"><span>全年房租</span><button class="blank" type="button" data-f="rent">0</button></div>
+          <div class="row"><span>大專學費</span><button class="blank" type="button" data-f="edu">0</button></div>
+        </div><p class="note" id="rc-note"></p></div>
+
+        <div class="lock-row" data-paid="pay"><span class="lk" aria-hidden="true"></span><div><b>逐筆配息與補充保費</b><small>單筆 2 萬以上扣 2.11%</small></div></div>
+        <div class="paid-body" data-body="pay" hidden>
+          <ul class="pays" id="pays"></ul>
+          <button class="btn2" type="button" id="add-pay">＋新增一筆配息</button>
+          <p class="note">有明細時，股利改用明細合計；刪光明細才能再手填。</p>
+        </div>
+
+        <div class="lock-row" data-paid="sens"><span class="lk" aria-hidden="true"></span><div><b>股利多少該換報法</b><small>0 到 1,000 萬</small></div></div>
+        <div class="paid-body" data-body="sens" hidden>
+          <p class="legend"><span><i></i>合併計稅</span><span><i class="s"></i>分開計稅</span><span>長條＝稅額</span></p>
+          <ol class="sens" id="sens"></ol>
+          <button type="button" class="showall" id="sens-all" hidden>看全部</button> <button type="button" class="btn2" id="sens-add">＋加一個金額</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col side">
+      <section class="ans" aria-live="polite" id="ans">
+        <p class="k" id="k">在比較的 2 種方式中，試算稅額最低的是</p>
+        <div class="n" id="best">合併計稅</div>
+        <p class="s" id="sub"></p>
+        <div class="cmp"><span>合併計稅</span><i><b id="b1"></b></i><em id="e1"></em><span>分開計稅</span><i><b id="b2"></b></i><em id="e2"></em></div>
+        <p class="s small" id="nhi-line" hidden></p>
+        <div class="acts"><button class="p" type="button" id="share">複製結果</button><button class="s2" type="button" id="how-btn">看怎麼算</button></div>
+        <table class="steps-t" id="how" hidden><tbody id="steps"></tbody></table>
+        <p class="fine">僅供參考，實際稅額以財政部電子申報系統為準。</p>
+      </section>
+
+      <section class="buy" id="buy" aria-label="完整版">
+        <h2 class="h2">完整版 NT$290</h2>
+        <ul class="ticks"><li>列舉與特別扣除額、親屬薪資</li><li>逐筆配息算補充保費</li><li>股利多少該換報法</li></ul>
+        <a class="btn p" id="buy-link" href="https://frostbite765.gumroad.com/l/dividend-tax-tw">購買完整版（含 Excel）</a>
+        <form id="unlock-form" class="unlock" autocomplete="off">
+          <label for="unlock-key">已購買？輸入授權碼</label>
+          <div class="row2"><input id="unlock-key" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-…"><button type="submit">解鎖</button></div>
+          <small>授權碼在 Gumroad 收據信裡。換手機或用 LINE 開要重貼。</small>
+        </form>
+        <p id="unlock-msg" class="msg" role="status"></p>
+        <button type="button" id="unlock-remove" class="link" hidden>在此裝置移除授權碼</button>
+        <p class="fine">7 天內可退款・<a href="mailto:getsumpan@gmail.com">getsumpan@gmail.com</a>・資料不上傳</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <h2 class="h2">沒有算到的項目</h2>
+    <ul><li>財產交易所得、退職所得</li><li>海外所得與最低稅負制</li><li>免費版不含：列舉與特別扣除額、親屬薪資</li></ul>
+    <p class="fine">適用 114、115 年度。稅制數字：財政部公告（查核日 2026-12-02）。<button type="button" class="link" id="clear">清除我輸入的資料</button></p>
+  </section>
 <div class="wrap narrow"><p class="guide-links">看懂規則：<a href="../guide/nhi-dividend/">股利補充保費怎麼算</a></p></div>
 </main>
-<footer class="site"><div class="wrap">
+
+<button type="button" class="dock" id="dock" hidden></button>
+<div class="sheetbg" id="bg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
+  <div class="grab"></div>
+  <div class="shh"><h3 id="sh-t"></h3><button type="button" id="x" aria-label="關閉">✕</button></div>
+  <p class="why" id="sh-w"></p>
+  <div class="opts" id="opts"></div>
+  <div class="own" id="own"><label class="unit"><input id="ownv" type="text" inputmode="decimal" placeholder="自己填，例如 45" aria-label="自己填"><span id="ownu">萬</span></label><button type="button" id="ownok" disabled>確定</button></div>
+</div>
+
+<footer class="site4"><div class="wrap">
 <p>Sumpan 算盤提供的是試算工具，作者不是會計師或記帳士，不提供個人報稅諮詢，也不推薦任何股票或基金。結果僅供參考，不構成稅務或投資建議；實際稅額以財政部電子申報系統計算結果為準。</p>
 <p>聯絡：<a href="mailto:f73729@gmail.com">f73729@gmail.com</a>　內容最後查核：2026-12-02</p>
 <p><a href="../faq/">常見問題</a>｜<a href="../refund/">退款政策</a></p>
 <p>© 2026 Sumpan 算盤</p>
 </div></footer>
-<script src="../assets/num.js"></script>
 <script src="../assets/calc.js"></script>
-<script src="../assets/ui.js"></script>
-<script src="../assets/dock.js"></script>
-<script src="../assets/ios.js"></script>
+<script src="../assets/wf-dividend.js"></script>
+<script src="../assets/unlock.js" data-product="p1" data-tool="dividend-tax"></script>
 <script src="../assets/usage.js" data-tool="dividend-tax"></script>
 </body>
 </html>

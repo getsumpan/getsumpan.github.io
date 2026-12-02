@@ -54,7 +54,7 @@
       if (married) { vs.push(variant(X, 0)); vs.push(variant(X, 1)); }
       var best = vs[0];
       vs.forEach(function (v) { if (v.tax < best.tax) best = v; });
-      return best;
+      return { tax: best.tax, net: best.net, rate: best.rate, split: best.split, all: vs.map(function (v) { return v.tax; }) };   // all：網頁完整版計算過程列出每種方式
     }
     var a = plan(div), b = plan(0);
     var credit = Math.min(rHalfUp(div * 85, 1000), CREDIT_CAP);
@@ -66,7 +66,7 @@
       detail: {
         combinedBase: a.tax, credit: credit, combinedNet: a.net, combinedRate: a.rate, combinedSplit: a.split,
         separateBase: b.tax, separateDivTax: sepTax, separateNet: b.net, separateRate: b.rate, separateSplit: b.split,
-        exemptions: exAll, standard: gd, salaryDed: w[0] - wi[0] + w[1] - wi[1], savings: sav, bltGap: bltGap, kidsCounted: kids, kidCap: kidCap
+        combinedAll: a.all, separateAll: b.all, exemptions: exAll, standard: gd, salaryDed: w[0] - wi[0] + w[1] - wi[1], savings: sav, bltGap: bltGap, kidsCounted: kids, kidCap: kidCap
       }
     };
   }

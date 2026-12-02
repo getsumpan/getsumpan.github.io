@@ -21,6 +21,6 @@
   ["input", "change"].forEach(function (t) { document.addEventListener(t, hit, true); });
   document.addEventListener("click", function (e) {
     // 分帳：讀取帳目、範例、新增一筆；補充保費：＋類別（#adds）；人數步進器（ios.js 發的是程式事件，要看按鈕本身）
-    if (e.target && e.target.closest && e.target.closest("#parse,#tpl-trip,#tpl-care,#add-item,#adds button,.stepper button")) hit(e);
+    if (e.target && e.target.closest && e.target.closest("#parse,#tpl-trip,#tpl-care,#add-item,#adds button,.stepper button,.opts button,.chip,#ownok,#add-pay,#add-rel")) hit(e);
   }, true);
 })();
