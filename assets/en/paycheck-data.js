@@ -56,7 +56,7 @@
     };
     return {
       AK: noTax("Alaska", "AK", "alaska", { payroll: [{ name: "Alaska unemployment insurance (0.5%)", rate: .005, cap: 54200, base: "noK401", src: "akUi" }], src: ["akUi"],
-        stale: y27 ? "Alaska has not published its 2027 wage base yet, so the 2026 base ($54,200) is used." : null }),
+        stale: y27 ? "Alaska has not published its 2027 rates yet, so the 2026 employee rate (0.5%) and wage base ($54,200) are used." : null }),
       AZ: { name: "Arizona", abbr: "AZ", slug: "arizona", tax: { type: "pct", defaultPct: .02, choices: [0, .005, .01, .015, .02, .025, .03, .035] }, payroll: [], src: ["az"] },
       CA: { name: "California", abbr: "CA", slug: "california", tax: caTax,
         payroll: [{ name: "California SDI (" + (y27 ? "1.4" : "1.3") + "%)", rate: y27 ? .014 : .013, src: "caSdi" }], src: [y27 ? "ca27" : "ca", "caSdi"] },
@@ -99,7 +99,7 @@
       2027: {
         fed: {
           src: ["irs2027", "p15t"],
-          note: "2027 federal figures use the IRS's final 2027 brackets and standard deduction. The 2027 Publication 15-T was still a draft when we checked (November 2026); its W-4 adjustment amounts are unchanged from 2026.",
+          note: "2027 federal figures use the IRS's final 2027 brackets and standard deduction. As of December 2026, the 2027 Publication 15-T is still a draft that shows 2026 figures as placeholders, so the 2026 W-4 adjustment amounts are used ($8,600, or $12,900 if married filing jointly). We'll recheck when the final version is out.",
           std: { s: 16600, mfj: 33200, hoh: 24925 },
           adj: { s: 8600, mfj: 12900, hoh: 8600 },
           brackets: {
