@@ -51,6 +51,9 @@
   if (["k401", "health", "after", "credits", "other", "ded", "extra", "caEst", "ilAllow2"].some(function (k) { return parse(f[k].value) > 0; }) ||
       f.step2.checked || f.waEx.checked || f.caAllow.value !== "" || f.ilAllow.value !== "" || f.azPct.value !== "0.02") $("more").open = true;
   if (PAGE_STATE) f.state.value = PAGE_STATE; else if (!saved || !saved.state) f.state.value = "CA";
+  // a link like ?year=2027 (e.g. from the 2027 Quick Sheet) opens that tax year, ahead of the saved choice
+  var qYear = /[?&]year=(\d{4})(?:&|#|$)/.exec(location.search);
+  if (qYear && DATA.years[qYear[1]]) setRadio("year", qYear[1]);
 
   function inputs(over) {
     var year = +radio("year") || DATA.defaultYear, periods = +f.freq.value, hourly = radio("pay") === "hour";
