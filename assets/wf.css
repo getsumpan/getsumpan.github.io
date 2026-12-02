@@ -193,3 +193,4 @@ footer.site4 p{margin:0 0 8px}
 footer.site4 a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
 .back4{display:inline-flex;align-items:center;min-height:44px;color:var(--jade);font-size:15px;text-decoration:none;margin-top:8px}
 body.v4 .notes{padding-bottom:24px}
+.ownhint{margin:8px 0 0;font-size:13px;color:var(--mute);min-height:1.2em}.ownhint.err{color:var(--red)}

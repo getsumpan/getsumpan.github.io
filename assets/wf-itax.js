@@ -190,16 +190,18 @@
       i.appendChild(b); bars.appendChild(s); bars.appendChild(i); bars.appendChild(e);
     });
     $("bars-all").hidden = barsAll || sorted.length <= 3; $("bars-all").textContent = "看全部 " + sorted.length + " 種";
-    var notes = [], info = r.info[r.bestKey];
+    var notes = [], info = r.info[r.bestKey], itemHint = false;
     if (P2()) {
       if (info.amt > 0) notes.push("基本所得額 " + fmt(info.basicIncome) + " 元，基本稅額 " + fmt(info.basicTax) + " 元，比一般所得稅額多，已含最低稅負應補 " + fmt(info.amt) + " 元。");
       if (info.rcUsed) notes.push("長照、房租扣除額已減 " + fmt(r.totals.LTC + r.totals.RENT) + " 元。");
-      if (r.totals.LTC + r.totals.RENT > 0 && !info.rcUsed) notes.push("長照、房租扣除額這次沒有減：稅率 20% 以上、股利分開計稅，或基本所得額超過 750 萬時不適用。");
+      if (r.totals.LTC + r.totals.RENT > 0 && !info.rcUsed) notes.push("長照、房租扣除額這次沒有減：稅率 20% 以上、股利分開計稅，或基本所得額超過 " + wan(P2().params.same_both_years.amt_exemption) + "時不適用。");
       if (x.hh.own && x.hh.rent > 0) notes.push("有自有住宅，房租不能扣。");
       if (x.hh.mort > 0 && x.hh.rent > 0 && !x.hh.own) notes.push("同時填了房貸利息和房租：租屋期間在境內有房屋時，房租通常不能扣（財政部另有例外規定），請確認。");
-      if (x.hh.item_total > 0 && itemZero(x)) notes.push("你先前填的列舉扣除額合計 " + fmt(x.hh.item_total) + " 元，完整版不採用，改依明細計算；請把保險費、醫藥費（家人卡片「更多項目」）和捐贈、房貸利息（列舉明細）填進去。");
+      itemHint = x.hh.item_total > r.totals.std && itemZero(x);   // 只在合計高於標準扣除額時提示（G3 複驗 R-1）
+      if (itemHint) notes.push("你先前填的列舉扣除額合計 " + fmt(x.hh.item_total) + " 元，完整版不採用，改依明細計算；請把保險費、醫藥費（家人卡片「更多項目」）和捐贈、房貸利息（列舉明細）填進去。");
     }
-    $("ans-note").hidden = !notes.length; $("ans-note").textContent = notes.join("");
+    var an = $("ans-note"); an.hidden = !notes.length; an.textContent = notes.join("");
+    if (P2() && itemHint) { var cb = document.createElement("button"); cb.type = "button"; cb.className = "link"; cb.id = "item-clear"; cb.textContent = "不用了，清除這個合計"; an.appendChild(document.createTextNode(" ")); an.appendChild(cb); }
     renderCaps(x); renderScs(); renderHow(x);
     $("dock").textContent = "最低：" + mname(r.bestKey) + " " + money(r.best) + " 元　看結果 ›";
     save();
@@ -271,7 +273,7 @@
     if (inf.part) rows.push(["", "分開計稅部分所得淨額", fmt(inf.part)]);
     rows.push(["", "一般所得稅額" + (k.slice(2) === "S" ? "（含股利 28%：" + fmt(t.SEPT) + "）" : ""), fmt(inf.general)]);
     if (k.slice(2) === "M") rows.push(["", "減：股利可抵減稅額（8.5%，上限 8 萬）", "−" + fmt(t.CR)]);
-    if (paid && inf.basicTax > 0) { rows.push(["", "基本所得額", fmt(inf.basicIncome)]); rows.push(["", "基本稅額（超過 750 萬部分 × 20%）", fmt(inf.basicTax)]); }
+    if (paid && inf.basicTax > 0) { rows.push(["", "基本所得額", fmt(inf.basicIncome)]); rows.push(["", "基本稅額（超過 " + wan(P2().params.same_both_years.amt_exemption) + "部分 × " + Math.round(P2().params.same_both_years.amt_rate * 100) + "%）", fmt(inf.basicTax)]); }
     if (paid && inf.amt) rows.push(["", "加：最低稅負應補（基本稅額 − 一般所得稅額）", "+" + fmt(inf.amt)]);
     rows.push(["", "應納稅額", money(r.best)]);
     if (paid) { rows.push(["", "減：已扣繳稅額", "−" + fmt(t.WH)]); rows.push(["", r.bal >= 0 ? "應補稅額" : "可退稅額", fmt(Math.abs(r.bal))]); }
@@ -292,7 +294,7 @@
       var b = document.createElement("button"); b.type = "button"; b.textContent = o[1];
       b.setAttribute("aria-pressed", get(path) === o[0] ? "true" : "false"); b.onclick = function () { set(o[0]); }; opts.appendChild(b);
     });
-    $("own").hidden = !f.num; $("ownv").value = ""; $("ownok").disabled = true;
+    $("own").hidden = !f.num; $("ownv").value = ""; $("ownok").disabled = true; $("ownh").textContent = "";
     unit = f.unit || "萬";
     $("ownu").textContent = unit; $("ownv").placeholder = unit === "元" ? "自己填，例如 8500" : "自己填，例如 45";
     bg.hidden = false; sh.hidden = false; opts.firstChild.focus();
@@ -311,7 +313,18 @@
     set(Math.min(Math.round(unit === "萬" ? v * 10000 : v), 1000000000));
   }
   $("ownok").onclick = own;
-  $("ownv").addEventListener("input", function () { $("ownok").disabled = !/[0-9]/.test(this.value); });
+  function hint() {   // 自填即時換算：萬欄顯示換算成元；超過上限不讓送出（G3 複驗 R-2）
+    var raw = $("ownv").value, v = parseFloat(String(raw).replace(/[,，\s萬元人]/g, "")), h = $("ownh"), ok = /[0-9]/.test(raw) && isFinite(v) && v >= 0;
+    h.textContent = ""; h.classList.remove("err");
+    if (ok && unit !== "人") {
+      var n = Math.round(unit === "萬" ? v * 10000 : v);
+      if (n > 1000000000) { h.textContent = "超過上限 10 億元。" + (unit === "萬" ? "單位是萬，照憑單的元請改打 " + (v / 10000).toLocaleString("en-US", { maximumFractionDigits: 4 }) + "。" : "請確認金額。"); h.classList.add("err"); ok = false; }
+      else if (unit === "萬" && v >= 10000) { h.textContent = "＝ " + fmt(n) + " 元。單位是萬，照憑單的元請改打 " + (v / 10000).toLocaleString("en-US", { maximumFractionDigits: 4 }) + "。"; h.classList.add("err"); }
+      else if (unit === "萬") h.textContent = "＝ " + fmt(n) + " 元";
+    }
+    $("ownok").disabled = !ok;
+  }
+  $("ownv").addEventListener("input", hint);
   $("ownv").addEventListener("keydown", function (e) { if (e.key === "Enter" && !$("ownok").disabled) own(); });
   $("x").addEventListener("click", close);
   bg.onclick = close;
@@ -333,7 +346,10 @@
     var c = t.closest(".chip[data-t]"); if (c) { var f = c.getAttribute("data-t"); put(f, !get(f)); render(); var nc = document.querySelector('[data-t="' + f + '"]'); if (nc) nc.focus(); return; }
     var rm = t.closest("[data-rm]"); if (rm) { removeRel(+rm.getAttribute("data-rm")); return; }
     if (t.closest("[data-lock]")) { toBuy(); return; }
-    var sc = t.closest("#sc-bar button"); if (sc) { S.sc = +sc.getAttribute("data-sc"); render(); }
+    if (t.closest("#item-clear")) {   // 清掉免費版的列舉合計（各情境一起）
+      S.base.hh.item_total = 0; S.ov.forEach(function (o) { delete o["hh.item_total"]; }); render(); return;
+    }
+        var sc = t.closest("#sc-bar button"); if (sc) { S.sc = +sc.getAttribute("data-sc"); render(); }
   });
   $("add-rel").addEventListener("click", function () {
     if (S.base.persons.length - 2 >= maxRel()) return;

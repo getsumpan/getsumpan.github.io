@@ -193,13 +193,14 @@
       b.setAttribute("aria-pressed", k !== "pay" && S[k] === o[0] ? "true" : "false");
       b.onclick = function () { set(o[0]); }; opts.appendChild(b);
     });
-    $("own").hidden = !f.num; $("ownv").value = ""; $("ownok").disabled = true;
+    $("own").hidden = !f.num; $("ownv").value = ""; $("ownok").disabled = true; $("ownh").textContent = "";
     unit = f.cnt ? "人" : (f.unit || "萬");
     $("ownu").textContent = unit; $("ownv").placeholder = unit === "人" ? "自己填人數" : unit === "元" ? "自己填，例如 8500" : "自己填，例如 45";
     bg.hidden = false; sh.hidden = false; opts.firstChild.focus();
   }
   function close() { bg.hidden = true; sh.hidden = true; if (opener) opener.focus(); }
   function set(v) {
+    var ei = cur === "pay" ? payIdx : -1;
     if (cur === "pay") { if (payIdx >= 0) S.pays[payIdx] = v; else S.pays.push(v); payIdx = -1; }
     else if (cur === "sens") { if (S.sensX.indexOf(v) < 0) S.sensX.push(v); sensAll = true; }
     else {
@@ -207,6 +208,7 @@
       if (cur === "married" && v && S.n + S.n70 < 2) S.n = 2 - S.n70;   // 有配偶時至少 2 人
     }
     close(); render();
+    if (ei >= 0) { var eb = document.querySelectorAll("#pays .blank")[ei]; if (eb) eb.focus(); }   // 修改後焦點回到那一筆
   }
   document.querySelectorAll(".blank[data-f]").forEach(function (b) { b.addEventListener("click", function () {
     var f = b.getAttribute("data-f");
@@ -224,7 +226,18 @@
     set(n);
   }
   $("ownok").onclick = own;
-  $("ownv").addEventListener("input", function () { $("ownok").disabled = !/[0-9]/.test(this.value); });
+  function hint() {   // 自填即時換算：萬欄顯示換算成元；超過上限不讓送出（G3 複驗 R-2）
+    var raw = $("ownv").value, v = parseFloat(String(raw).replace(/[,，\s萬元人]/g, "")), h = $("ownh"), ok = /[0-9]/.test(raw) && isFinite(v) && v >= 0;
+    h.textContent = ""; h.classList.remove("err");
+    if (ok && unit !== "人") {
+      var n = Math.round(unit === "萬" ? v * 10000 : v);
+      if (n > 1000000000) { h.textContent = "超過上限 10 億元。" + (unit === "萬" ? "單位是萬，照憑單的元請改打 " + (v / 10000).toLocaleString("en-US", { maximumFractionDigits: 4 }) + "。" : "請確認金額。"); h.classList.add("err"); ok = false; }
+      else if (unit === "萬" && v >= 10000) { h.textContent = "＝ " + fmt(n) + " 元。單位是萬，照憑單的元請改打 " + (v / 10000).toLocaleString("en-US", { maximumFractionDigits: 4 }) + "。"; h.classList.add("err"); }
+      else if (unit === "萬") h.textContent = "＝ " + fmt(n) + " 元";
+    }
+    $("ownok").disabled = !ok;
+  }
+  $("ownv").addEventListener("input", hint);
   $("ownv").addEventListener("keydown", function (e) { if (e.key === "Enter" && !$("ownok").disabled) own(); });
   $("x").addEventListener("click", close);
   // 抽屜開著時 Tab 只在抽屜內循環（aria-modal）
