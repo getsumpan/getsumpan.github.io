@@ -27,6 +27,11 @@
   function say(code, isErr) {
     var el = $("unlock-msg"); if (!el) return;
     el.textContent = MSG[code] || MSG.upstream; el.classList.toggle("err", !!isErr);
+    if (code === "devices") {   // 信箱做成連結（DS-001 6.4）
+      var m = MSG.devices.split("getsumpan@gmail.com"), a = document.createElement("a");
+      a.href = "mailto:getsumpan@gmail.com"; a.textContent = "getsumpan@gmail.com";
+      el.textContent = m[0]; el.appendChild(a); el.appendChild(document.createTextNode(m[1]));
+    }
   }
   function ping(path) {   // 解鎖成功統計：固定網址、不帶授權碼；請勿追蹤時不記（同 usage.js）
     if (!TOOL || navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
@@ -63,7 +68,7 @@
     verify(saved.key, false).then(function (j) {
       if (done(j, false)) return;
       if (j.code === "invalid" || j.code === "refunded") { store(null); setState(false); }
-      say(j.code === "invalid" || j.code === "refunded" ? j.code : (j.ok ? "load" : "upstream"), true);
+      say(j.ok ? "load" : (MSG[j.code] ? j.code : "upstream"), true);
     });
   }
   document.addEventListener("submit", function (e) {

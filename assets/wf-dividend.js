@@ -9,9 +9,13 @@
   var S = load();
   function load() {
     var s = {}; try { s = JSON.parse(localStorage.getItem(SK) || "{}") || {}; } catch (e) { s = {}; }
-    var o = {}; Object.keys(DEF).forEach(function (k) { o[k] = s[k] !== undefined ? s[k] : DEF[k]; });
-    if (!Array.isArray(o.pays)) o.pays = [];
-    if (!Array.isArray(o.sensX)) o.sensX = [];
+    var o = {}; Object.keys(DEF).forEach(function (k) {   // 讀回時檢查型別，壞資料就用預設
+      var v = s[k], d = DEF[k];
+      o[k] = typeof d === "number" ? (isFinite(+v) && +v >= 0 && v !== null && v !== "" ? Math.round(+v) : d) : typeof d === "boolean" ? (typeof v === "boolean" ? v : d) : d;
+    });
+    o.pays = Array.isArray(s.pays) ? s.pays.map(Number).filter(function (x) { return isFinite(x) && x > 0; }).slice(0, 200) : [];
+    o.sensX = Array.isArray(s.sensX) ? s.sensX.map(Number).filter(function (x) { return isFinite(x) && x >= 0; }) : [];
+    if (o.year !== 114 && o.year !== 115) o.year = 115;
     return o;
   }
   function save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) { /* 私密瀏覽：只在本次有效 */ } }
@@ -39,10 +43,10 @@
     dis: { t: "身心障礙幾人？", w: "每人可扣 22.7 萬", o: PPL([0, 1, 2, 3]), num: true, cnt: true },
     ltc: { t: "需要長期照顧幾人？", w: "每人 18 萬；稅率 20% 以上或分開計稅時不能用", o: PPL([0, 1, 2, 3]), num: true, cnt: true },
     pre: { t: "6 歲以下幼兒幾人？", w: "第 1 名 15 萬，第 2 名起每人 22.5 萬", o: PPL([0, 1, 2, 3]), num: true, cnt: true },
-    rent: { t: "全年房租多少？", w: "上限 18 萬；稅率 20% 以上或分開計稅時不能用", o: [[0, "沒有"]].concat(M([120000, 180000, 240000])), num: true },
-    edu: { t: "大專學費扣除多少？", w: "每位就讀大專以上的子女最多 2.5 萬", o: [[0, "沒有"]].concat(M([25000, 50000, 75000])), num: true },
+    rent: { t: "全年房租多少？", w: "上限 18 萬；有自有住宅、稅率 20% 以上或分開計稅時不能用", o: [[0, "沒有"]].concat(M([120000, 180000, 240000])), num: true },
+    edu: { t: "大專學費扣除多少？", w: "限子女，每人最多 2.5 萬", o: [[0, "沒有"]].concat(M([25000, 50000, 75000])), num: true, unit: "元" },
     sens: { t: "加一個股利金額", w: "加進下面的表一起比較", o: M([700000, 900000, 1500000, 3500000]), num: true },
-    pay: { t: "這筆配息多少？", w: "單筆 2 萬以上要扣 2.11% 二代健保補充保費", o: M([10000, 20000, 50000, 100000, 300000, 600000]), num: true }
+    pay: { t: "這筆配息多少？", w: "單筆 2 萬以上要扣 2.11% 二代健保補充保費", o: M([10000, 20000, 50000, 100000]), num: true, unit: "元" }
   };
   var KEEP = { div: 1, item: 1, ltc: 1, rent: 1, pay: 1 };   // 只有會影響怎麼填的才留一句說明
   function label(k) {
@@ -65,7 +69,9 @@
     if (!P()) { base.w1 = S.w1; base.w2 = S.married ? S.w2 : 0; return base; }
     var sb = P().params.same_both_years;
     base.w = [S.w1, S.married ? S.w2 : 0, S.w3, S.w4];
-    base.item = S.item; base.dis = S.dis; base.ltc = S.ltc; base.kid = preAmt(S.pre, sb); base.rent = S.rent; base.edu = S.edu;
+    var heads = n + n70, cap = function (c) { return Math.min(c, heads); };   // 身障、長照、幼兒人數不超過申報人數
+    base.item = S.item; base.dis = cap(S.dis); base.ltc = cap(S.ltc); base.kid = preAmt(cap(S.pre), sb); base.rent = S.rent; base.edu = S.edu;
+    base.capped = S.dis > heads || S.ltc > heads || S.pre > heads;
     return base;
   }
   function run() {
@@ -94,14 +100,16 @@
     var nl = $("nhi-line");
     if (x.paid && S.pays.length) {
       var hit = 0, sum = 0; S.pays.forEach(function (a) { var v = P().nhi(a); sum += v; if (v) hit++; });
-      nl.hidden = false; nl.textContent = "配息 " + S.pays.length + " 筆，" + hit + " 筆達 2 萬，補充保費 " + fmt(sum) + " 元。稅＋補充保費：合併 " + money(A + sum) + "、分開 " + fmt(B + sum) + " 元。";
+      nl.hidden = false; nl.textContent = "配息 " + S.pays.length + " 筆，" + hit + " 筆達 2 萬，補充保費 " + fmt(sum) + " 元。稅額加補充保費：合併計稅 " + net(A + sum) + "、分開計稅 " + net(B + sum) + "。";
     } else nl.hidden = true;
-    $("rc-note").textContent = x.paid && d.ltcRent > 0 ? ("分開計稅不能減長照、房租扣除額" + (d.rcUsed ? "。" : "；這次合併計稅也沒有用到（稅率 20% 以上不適用）。")) : "";
+    $("rc-note").textContent = (x.paid && d.ltcRent > 0 ? ("分開計稅不能減長照、房租扣除額" + (d.rcUsed ? "。" : "；這次合併計稅也沒有用到（稅率 20% 以上不適用）。")) : "") +
+      (x.paid && x.inp.capped ? "身心障礙、長照、幼兒人數多於申報人數，多的不計。" : "");
     $("add-pay").hidden = S.pays.length >= 200;
     renderPays(); renderHow(x); renderSens(x);
     $("dock").textContent = (r.better === "same" ? "兩種報法稅額相同" : $("best").textContent + "稅額較低，少 " + fmt(r.diff) + " 元") + "　看結果 ›";
     save();
   }
+  function net(v) { return v < 0 ? "可退 " + fmt(-v) + " 元" : fmt(v) + " 元"; }
   function money(v) { return v < 0 ? "退 " + fmt(-v) : fmt(v); }
 
   function renderHow(x) {
@@ -116,14 +124,14 @@
     rows.push(["hd", "合併計稅", ""]);
     var MN = ["全部合併", "本人薪資分開", "配偶薪資分開"];
     var cA = d.combinedAll || r.combinedAll, sA = d.separateAll || r.separateAll;
-    if (S.married && cA) cA.forEach(function (v, i) { rows.push(["", MN[i] + (v === Math.min.apply(null, cA) ? "（採用）" : ""), fmt(v)]); });
+    if (S.married && cA) cA.forEach(function (v, i) { rows.push(["", MN[i] + (i === cA.indexOf(Math.min.apply(null, cA)) ? "（採用）" : ""), fmt(v)]); });
     rows.push(["", "所得淨額（含股利）", fmt(cNet)]);
     rows.push(["", "適用稅率", cRate + "%"]);
     rows.push(["", "應納稅額", fmt(cTax)]);
     rows.push(["", "減：股利可抵減稅額（8.5%，上限 8 萬）", "−" + fmt(d.credit)]);
     rows.push(["", "合併計稅結果", money(r.combined)]);
     rows.push(["hd", "分開計稅", ""]);
-    if (S.married && sA) sA.forEach(function (v, i) { rows.push(["", MN[i] + (v === Math.min.apply(null, sA) ? "（採用）" : ""), fmt(v)]); });
+    if (S.married && sA) sA.forEach(function (v, i) { rows.push(["", MN[i] + (i === sA.indexOf(Math.min.apply(null, sA)) ? "（採用）" : ""), fmt(v)]); });
     rows.push(["", "所得淨額（不含股利）", fmt(sNet)]);
     rows.push(["", "其他所得的稅", fmt(sTax)]);
     rows.push(["", "加：股利單獨 28%", "+" + fmt(x.paid ? d.sepTax : d.separateDivTax)]);
@@ -165,7 +173,9 @@
     if (!P()) return;
     S.pays.forEach(function (a, i) {
       var li = document.createElement("li"), t = document.createElement("div"), v = P().nhi(a), x = document.createElement("button");
-      t.innerHTML = "<span>第 " + (i + 1) + " 筆</span> <b></b>"; t.querySelector("b").textContent = fmt(a) + " 元";
+      t.innerHTML = "<span>第 " + (i + 1) + " 筆</span> ";
+      var eb = document.createElement("button"); eb.type = "button"; eb.className = "blank"; eb.textContent = fmt(a) + " 元"; eb.setAttribute("aria-label", "修改第 " + (i + 1) + " 筆");
+      eb.onclick = function () { payIdx = i; open("pay", eb); }; t.appendChild(eb);
       var nh = document.createElement("span"); nh.textContent = v ? "補充保費 " + fmt(v) : "未達 2 萬不扣";
       x.type = "button"; x.className = "x"; x.textContent = "刪除"; x.setAttribute("aria-label", "刪除第 " + (i + 1) + " 筆");
       x.onclick = function () { S.pays.splice(i, 1); render(); };
@@ -184,12 +194,13 @@
       b.onclick = function () { set(o[0]); }; opts.appendChild(b);
     });
     $("own").hidden = !f.num; $("ownv").value = ""; $("ownok").disabled = true;
-    $("ownu").textContent = f.cnt ? "人" : "萬"; $("ownv").placeholder = f.cnt ? "自己填人數" : "自己填，例如 45";
+    unit = f.cnt ? "人" : (f.unit || "萬");
+    $("ownu").textContent = unit; $("ownv").placeholder = unit === "人" ? "自己填人數" : unit === "元" ? "自己填，例如 8500" : "自己填，例如 45";
     bg.hidden = false; sh.hidden = false; opts.firstChild.focus();
   }
   function close() { bg.hidden = true; sh.hidden = true; if (opener) opener.focus(); }
   function set(v) {
-    if (cur === "pay") S.pays.push(v);
+    if (cur === "pay") { if (payIdx >= 0) S.pays[payIdx] = v; else S.pays.push(v); payIdx = -1; }
     else if (cur === "sens") { if (S.sensX.indexOf(v) < 0) S.sensX.push(v); sensAll = true; }
     else {
       S[cur] = v;
@@ -202,18 +213,30 @@
     if (f === "div" && P() && S.pays.length) { $("pays").scrollIntoView({ behavior: "smooth", block: "center" }); return; }   // 有明細時唯讀：改明細
     open(f, b); }); });
   $("sens-add").addEventListener("click", function () { open("sens", $("sens-add")); });
-  $("add-pay").addEventListener("click", function () { open("pay", $("add-pay")); });
+  var payIdx = -1;   // 修改第幾筆配息（-1＝新增）
+  $("add-pay").addEventListener("click", function () { payIdx = -1; open("pay", $("add-pay")); });
   bg.onclick = close;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sh.hidden) close(); });
-  function own() {   // 自填：金額單位是「萬」（打 10,000 以上視為元）；人數直接用
-    var f = F[cur], v = parseFloat(String($("ownv").value).replace(/[,，\s萬元人]/g, "")); if (!isFinite(v) || v < 0) return;
-    var n = f.cnt ? Math.min(Math.round(v), 20) : Math.min(Math.round(v >= 10000 ? v : v * 10000), 1000000000);
+  var unit = "萬";
+  function own() {   // 自填：照抽屜顯示的單位換算（萬 ×10,000；元、人照打的數字），不猜單位
+    var v = parseFloat(String($("ownv").value).replace(/[,，\s萬元人]/g, "")); if (!isFinite(v) || v < 0) return;
+    var n = unit === "人" ? Math.min(Math.round(v), 20) : Math.min(Math.round(unit === "萬" ? v * 10000 : v), 1000000000);
     set(n);
   }
   $("ownok").onclick = own;
   $("ownv").addEventListener("input", function () { $("ownok").disabled = !/[0-9]/.test(this.value); });
   $("ownv").addEventListener("keydown", function (e) { if (e.key === "Enter" && !$("ownok").disabled) own(); });
   $("x").addEventListener("click", close);
+  // 抽屜開著時 Tab 只在抽屜內循環（aria-modal）
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || sh.hidden) return;
+    var f = [].slice.call(sh.querySelectorAll("button,input")).filter(function (x) { return !x.disabled && x.offsetParent; });
+    if (!f.length) return;
+    var a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && (document.activeElement === z || !sh.contains(document.activeElement))) { e.preventDefault(); a.focus(); }
+  });
+
 
   // 付費功能：未解鎖時點鎖頭列 → 捲到購買卡（一個入口）
   document.querySelectorAll(".lock-row").forEach(function (row) {
@@ -231,10 +254,10 @@
   if (P()) paidOn();
 
   // 看怎麼算的、複製結果、清除
-  $("how-btn").addEventListener("click", function () { var t = $("how"); t.hidden = !t.hidden; this.textContent = t.hidden ? "看怎麼算的" : "收起計算過程"; });
+  $("how-btn").addEventListener("click", function () { var t = $("how"); t.hidden = !t.hidden; this.textContent = t.hidden ? "看怎麼算" : "收起"; });
   $("share").addEventListener("click", function () {
     var r = last.r, btn = this;
-    var txt = "股利 " + wan(last.inp.div) + "、薪水 " + wan(S.w1) + "、" + (S.married ? "夫妻合併" : "單身") + "（" + S.year + " 年度）\n" +
+    var txt = "股利報稅試算（" + S.year + " 年度）\n" +
       "合併計稅 " + money(r.combined) + " 元、分開計稅 " + money(r.separate) + " 元\n" +
       (r.better === "same" ? "兩種稅額相同" : "試算稅額最低：" + (r.better === "combined" ? "合併計稅" : "分開計稅") + "，少 " + fmt(r.diff) + " 元") +
       "\n試算僅供參考，以財政部系統為準。Sumpan 算盤 https://getsumpan.github.io/dividend-tax/";
@@ -253,5 +276,7 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { es.forEach(function (e) { dock.hidden = e.isIntersecting || !sh.hidden; }); }, { threshold: 0.15 }).observe($("ans"));
   }
+  // 進階裡有改過的值就先展開（DS-001 6.1）
+  if (["year", "n", "n70", "kids", "interest", "other"].some(function (k) { return S[k] !== DEF[k]; })) $("more").open = true;
   render();
 })();

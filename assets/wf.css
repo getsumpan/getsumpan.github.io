@@ -27,9 +27,9 @@ h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:32px 0 4px;line-h
 /* 版面：手機單欄；桌機答案卡固定右側 */
 .tool{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
 .col{display:flex;flex-direction:column;gap:32px;min-width:0}
-@media (min-width:861px){.side{position:sticky;top:80px}}
-@media (max-width:860px){.tool{display:flex;flex-direction:column;align-items:stretch;gap:32px}.col{display:contents}
-  #sc-bar{order:0}#sc-note{order:0}.basic{order:1}#more{order:2}#ans{order:3}.paidsec{order:4}#buy{order:5}}
+@media (min-width:1040px){.side{position:sticky;top:80px}}
+@media (max-width:1039px){.tool{display:flex;flex-direction:column;align-items:stretch;gap:32px}.col{display:contents}
+  #sc-bar{order:0}#sc-note{order:0}.basic{order:1}#ans{order:2}#more{order:3}.paidsec{order:4}#buy{order:5}}
 
 /* 標籤列：左項目名、右數值按鈕 */
 .rows{border-top:1px solid var(--line)}
@@ -41,7 +41,7 @@ h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:32px 0 4px;line-h
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .note:empty{display:none}
 
-/* 讓結果更準、更多項目：收合 */
+/* 進階、更多項目：收合 */
 .more summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-weight:700}
 .more summary::-webkit-details-marker{display:none}
 .more summary::after{content:"⌄";color:var(--mute);transition:transform .2s}
@@ -134,7 +134,7 @@ html.paid .buy h2::after{content:"（已解鎖）";color:var(--jade);font-weight
 
 /* 手機：答案卡不在畫面時的底部答案條（白色毛玻璃） */
 .dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;border:1px solid rgba(17,20,22,.08);border-radius:16px;background:rgba(255,255,255,.88);box-shadow:0 6px 20px rgba(17,20,22,.10);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:var(--jade);font-weight:700;font-size:15px;padding:12px 16px;min-height:52px;text-align:left}
-@media (min-width:861px){.dock{display:none!important}}
+@media (min-width:1040px){.dock{display:none!important}}
 
 /* 底部抽屜：4 個常見選項＋自填（附單位）＋✕ */
 .sheetbg{position:fixed;inset:0;background:rgba(17,20,22,.12);z-index:40}
@@ -165,11 +165,11 @@ html.paid .buy h2::after{content:"（已解鎖）";color:var(--jade);font-weight
 .pc{border:1px solid var(--line);border-radius:16px;padding:8px 16px}
 .pc.off{opacity:.55}
 .pc header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;min-height:44px}
-.pc header .x{border:0;background:var(--fill);border-radius:10px;min-height:36px;padding:0 12px;font-size:13px}
+.pc header .x{border:0;background:var(--fill);border-radius:10px;min-height:44px;padding:0 12px;font-size:13px}
 .pc .rows{border-top:1px solid var(--line)}
 .pc .row:last-child{border-bottom:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:44px}
 .chip[aria-pressed="true"]{background:var(--soft);border-color:var(--jade);color:var(--jade)}
 .pc details summary{font-size:15px;font-weight:700;color:var(--jade);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .pc .locked{font-size:13px;color:var(--mute);margin:0 0 8px;cursor:pointer}
@@ -190,4 +190,6 @@ header.site4 .zh{font-size:13px;color:var(--mute);letter-spacing:.1em}
 header.site4 nav a{color:var(--mute);font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 footer.site4{border-top:1px solid var(--line);padding-block:32px 120px;font-size:13px;color:var(--mute)}
 footer.site4 p{margin:0 0 8px}
+footer.site4 a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
+.back4{display:inline-flex;align-items:center;min-height:44px;color:var(--jade);font-size:15px;text-decoration:none;margin-top:8px}
 body.v4 .notes{padding-bottom:24px}

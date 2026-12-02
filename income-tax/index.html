@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-P14ucvyrvUuptviOkiqmtq+6aCDkX3OJ7WG9gf9C8fs='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com https://sumpan-unlock.getsumpan.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-HbhyN8aKvcoa9FQX6Eg+IhzhX2qreAxf7S8Ay8ga95c=' 'sha256-P14ucvyrvUuptviOkiqmtq+6aCDkX3OJ7WG9gf9C8fs='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com https://sumpan-unlock.getsumpan.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light">
 <script src="../assets/guard.js"></script>
@@ -35,6 +35,7 @@
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <main class="wrap">
+  <a class="back4" href="../">‹ 回首頁</a>
   <h1>綜所稅試算</h1>
   <p class="lead">點數字改成你的</p>
 
@@ -55,8 +56,8 @@
         </div>
       </section>
 
-      <details class="more" id="more">
-        <summary>讓結果更準</summary>
+      <details class="more adv" id="more">
+        <summary>進階</summary>
         <div class="rows">
           <div class="row"><span>所得年度</span><button class="blank" type="button" data-f="year">115 年度</button></div>
           <div class="row"><span>列舉扣除額</span><button class="blank" type="button" data-f="hh.item_total" id="item-total">0</button></div>
