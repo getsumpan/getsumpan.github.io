@@ -54,6 +54,8 @@
   // a link like ?year=2027 (e.g. from the 2027 Quick Sheet) opens that tax year, ahead of the saved choice
   var qYear = /[?&]year=(\d{4})(?:&|#|$)/.exec(location.search);
   if (qYear && DATA.years[qYear[1]]) setRadio("year", qYear[1]);
+  // drop the parameter so a later manual choice survives a reload
+  if (qYear) try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* ignore */ }
 
   function inputs(over) {
     var year = +radio("year") || DATA.defaultYear, periods = +f.freq.value, hourly = radio("pay") === "hour";
