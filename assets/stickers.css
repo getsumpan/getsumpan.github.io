@@ -1,0 +1,19 @@
+/* 貓頭鷹免費貼圖頁 /stickers/ */
+.stk-grid{list-style:none;padding:0;margin:1rem 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stk-grid li{margin:0}
+.stk-grid button{display:block;width:100%;aspect-ratio:1;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--card,#FFFCF6);cursor:pointer;transition:transform .15s}
+.stk-grid button:active{transform:scale(.96)}
+.stk-grid img{width:100%;height:100%;object-fit:contain;display:block}
+.stk-all{text-align:center;margin:1rem 0 1.6rem}
+.stk-all .btn{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:420px;min-height:52px;text-decoration:none;font-weight:700}
+.stk-line{background:#FFF4D6;color:#5A3A00;border-radius:14px;padding:10px 14px;font-size:.95rem}
+.stk-sheet{border:0;border-radius:26px 26px 0 0;margin:auto auto 0;width:100%;max-width:480px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);text-align:center}
+.stk-sheet::backdrop{background:rgba(0,0,0,.45)}
+
+.stk-sheet img{width:min(72vw,300px);height:auto;aspect-ratio:1}
+.stk-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stk-acts .btn{min-height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:1rem;border:0;cursor:pointer}
+.stk-hint{font-size:.9rem;color:var(--muted);margin:.6rem 0 0}
+.stk-close{margin-top:10px;min-height:44px;width:100%;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.stk-grid button{transition:none}}
+.stk-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
