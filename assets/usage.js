@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var me = document.currentScript, tool = me && me.getAttribute("data-tool");
-  if (!tool || !/^[a-z0-9-]+$/.test(tool)) return;
+  if (!tool || !/^[a-z0-9-]+$/.test(tool) || !/^https?:$/.test(location.protocol)) return;
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
   var done = false, timer = null;
   function send() {
@@ -20,6 +20,7 @@
   function hit(e) { if (done || !e.isTrusted) return; clearTimeout(timer); timer = setTimeout(send, 1500); }
   ["input", "change"].forEach(function (t) { document.addEventListener(t, hit, true); });
   document.addEventListener("click", function (e) {
-    if (e.target && e.target.closest && e.target.closest("#parse,#tpl-trip,#tpl-care,#adds button")) hit(e);
+    // 分帳：讀取帳目、範例、新增一筆；補充保費：＋類別（#adds）；人數步進器（ios.js 發的是程式事件，要看按鈕本身）
+    if (e.target && e.target.closest && e.target.closest("#parse,#tpl-trip,#tpl-care,#add-item,#adds button,.stepper button")) hit(e);
   }, true);
 })();
