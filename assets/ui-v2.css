@@ -308,6 +308,11 @@ form.inputs details.adv{padding:4px 20px 8px;background:var(--card);border-radiu
 details.adv>summary:focus-visible{outline:3px solid var(--jade);outline-offset:3px;border-radius:8px}
 .sr-only{margin:-1px;padding:0;border:0}
 
+/* 育兒補助一次算（2026-12-02） */
+.row2{display:flex;gap:8px}.row2 select{flex:1;min-height:48px}
+.ai#next-box{margin:12px 0}
+.list tr.past{opacity:.5}.list tr.now td{font-weight:700}
+
 /* seo:v1 */
 .guide-links{font-size:.95rem;color:var(--muted,#5C5F58);margin:1.5rem 0}
 .guide-list{list-style:none;padding:0}.guide-list li{margin:.6rem 0}
