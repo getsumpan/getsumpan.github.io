@@ -6,12 +6,12 @@
 (function (root) {
   "use strict";
   var P = {
-    114: { ex: 97000, exKid: 97000, ex70: 145500, std: 131000, sal: 218000, br: [590000, 1330000, 2660000, 4980000] },
-    115: { ex: 101000, exKid: 151500, ex70: 151500, std: 136000, sal: 227000, br: [610000, 1380000, 2770000, 5190000] }
+    114: { ex: 97000, exKid: 97000, ex70: 145500, std: 131000, sal: 218000, br: [590000, 1330000, 2660000, 4980000], blt: 213000 },
+    115: { ex: 101000, exKid: 151500, ex70: 151500, std: 136000, sal: 227000, br: [610000, 1380000, 2770000, 5190000], blt: 220000 }
   };
   var RATES = [5, 12, 20, 30, 40];          // 百分比
   var SAV_CAP = 270000;                       // 儲蓄投資特別扣除額（每戶）
-  var BLT_EACH = 213000;                      // 基本生活費（每人）；115 年度未公告，暫用 114 年度
+  // 基本生活費（每人）放在 P[y].blt：114 年度 213,000；115 年度 220,000（財政部 2026/12/1 公告）
   var CREDIT_CAP = 80000;                     // 股利可抵減稅額上限（每戶）
 
   function rHalfUp(num, den) { return Math.floor((num * 2 + den) / (den * 2)); } // 非負整數用
@@ -36,7 +36,7 @@
     var gd = p.std * (married ? 2 : 1);
     var sav = Math.min(it, SAV_CAP);
     var wi = w.map(function (x) { return x - Math.min(x, p.sal); });
-    var blt = BLT_EACH * (n + n70);
+    var blt = p.blt * (n + n70);
     var bltGap = Math.max(0, blt - (exAll + gd + sav));
 
     function variant(X, split) {
@@ -70,7 +70,7 @@
       }
     };
   }
-  var api = { calc: calc, P: P, BLT_EACH: BLT_EACH };
+  var api = { calc: calc, P: P };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SumpanDividend = api;
 })(this);

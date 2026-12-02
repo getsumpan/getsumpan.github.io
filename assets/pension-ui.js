@@ -22,7 +22,7 @@
     var married = radio("married") === "1"; $("w2-row").hidden = !married;
     var year = +radio("year") === 2027 ? 2027 : 2026;
     $("y-note").hidden = year !== 2027; $("start-l").textContent = "從 " + year + " 年幾月開始";
-    $("res-year").textContent = "試算結果：" + (year - 1911) + " 年度（" + (year + 1) + " 年 5 月申報）" + (year === 2027 ? "，稅制暫用 115 年度" : "，基本生活費暫用 21.3 萬，待公告");
+    $("res-year").textContent = "試算結果：" + (year - 1911) + " 年度（" + (year + 1) + " 年 5 月申報）" + (year === 2027 ? "，基本生活費暫用 115 年度 22 萬" : "");
     var inp = { year: year, wage: F.parse($("wage").value), salary: F.parse($("salary").value), startMonth: +sel.value, pct: +radio("pct"),
       prior: F.parse($("prior").value), married: married, w2: F.parse($("w2").value), n: F.parse($("n").value), n70: F.parse($("n70").value),
       kids: F.parse($("kids").value), interest: F.parse($("interest").value), other: F.parse($("other").value),
@@ -60,7 +60,7 @@
   }
   $("copy").addEventListener("click", function () {
     if (!last) return; var r = last.r, i = last.inp;
-    var text = "我用 Sumpan 算盤的試算工具算勞退自提的節稅效果（" + r.taxYear + " 年度" + (r.provisional ? "，稅制暫用 115 年度" : "，基本生活費暫用 21.3 萬") + "）：月薪 " + F.num(i.wage) + " 元、全年薪資 " + F.num(i.salary) +
+    var text = "我用 Sumpan 算盤的試算工具算勞退自提的節稅效果（" + r.taxYear + " 年度" + (r.bltPending ? "，基本生活費暫用 115 年度 22 萬" : "") + "）：月薪 " + F.num(i.wage) + " 元、全年薪資 " + F.num(i.salary) +
       " 元，從 " + i.startMonth + " 月開始自提 " + r.pct + "%。月提繳工資 " + F.num(r.grade) + " 元，每月自提 " + F.num(r.monthly) + " 元，" + r.year + " 年共 " +
       F.num(r.contrib) + " 元。試算的綜所稅從 " + F.num(r.before.tax) + " 元變成 " + F.num(r.after.tax) + " 元，少繳 " + F.num(r.saved) +
       " 元。\n請解釋這個計算過程，以及勞退自提在稅法上的規定。請不要提供投資買賣建議。";
