@@ -40,10 +40,10 @@
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
   // after New Year, open the new tax year by default (pay date decides the year); a saved year only counts in the year it was saved
-  var nowY = new Date().getFullYear();
-  if (DATA.years[String(nowY)]) setRadio("year", String(nowY));
+  var nowY = new Date().getFullYear(), yrs = Object.keys(DATA.years).map(Number).filter(function (y) { return y <= nowY; });
+  if (yrs.length) setRadio("year", String(Math.max.apply(null, yrs)));   // latest year with data, not after this year
   if (saved && typeof saved === "object") {
-    if (saved.savedIn !== nowY) delete saved.year;
+    if (saved.savedIn !== nowY && !(saved.savedIn === undefined && nowY < 2027)) delete saved.year;   // old saves (no savedIn) still count in 2026
     FIELDS.forEach(function (k) { if (k !== "freq" && k !== "azPct" && typeof saved[k] === "string" && f[k]) f[k].value = saved[k].slice(0, 20); });
     var OK = { pay: ["year", "hour"], status: ["s", "mfj", "hoh"], year: ["2026", "2027"] };
     Object.keys(OK).forEach(function (k) { if (OK[k].indexOf(saved[k]) >= 0) setRadio(k, saved[k]); });
