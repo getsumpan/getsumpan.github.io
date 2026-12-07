@@ -6,7 +6,7 @@
       frame = document.getElementById("emb-frame"), msg = document.getElementById("emb-msg");
   function show() {
     var t = box.querySelector('template[data-i="' + sel.value + '"]'); if (!t) return;
-    code.value = t.innerHTML.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+    code.value = t.content.textContent;   // template 內是跳脫過的文字，textContent 即原始嵌入碼
     frame.src = t.getAttribute("data-src"); frame.height = t.getAttribute("data-h");
     msg.textContent = "";
   }
