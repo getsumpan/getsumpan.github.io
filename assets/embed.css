@@ -1,0 +1,16 @@
+/* 免費嵌入版（/embed/）與嵌入說明頁。DS-001：白底、淺色、毛玻璃只在頂欄。 */
+body[data-embed]{background:#fff}
+body[data-embed] h1{font-size:24px;margin:16px 0 6px}
+body[data-embed] .lede{font-size:16px;margin:0 0 8px}
+header.emb{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 12px;background:var(--glass,rgba(255,255,255,.72));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--hair,rgba(23,35,46,.10))}
+.emb-brand{display:flex;align-items:center;min-height:44px;gap:6px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-weight:700;font-size:15px}
+.emb-brand svg{height:18px;width:auto}
+.emb-open{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;font-weight:700;text-decoration:none;color:var(--jade)}
+footer.emb-foot{max-width:1040px;margin:24px auto 0;padding:12px 16px 88px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6}
+footer.emb-foot p{margin:0 0 6px}
+/* 說明頁 */
+.emb-pick label{display:block;font-weight:700;margin:16px 0 6px}
+.emb-pick select{width:100%;min-height:48px;font:inherit;font-size:17px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);color:var(--ink)}
+.emb-pick textarea{width:100%;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#F7F9F8;color:var(--ink);resize:vertical}
+.emb-prev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.emb-prev iframe{display:block;border:0}
