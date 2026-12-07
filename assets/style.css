@@ -160,3 +160,7 @@ ul.preview{list-style:none;padding:0;margin:8px 0}
 ul.preview li{border-bottom:1px dashed var(--line);padding:6px 0}
 ul.preview label{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px;color:var(--ink);font-size:15px}
 ul.preview small{flex-basis:100%;color:var(--muted);padding-left:24px}
+/* 年終實拿（CH-2026-10） */
+.paybox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
+.paybox .pay-net{font-size:24px;font-weight:700;margin:4px 0}
+.paybox .note{margin:0}

@@ -56,16 +56,29 @@
     // 列了公司獎金卻沒填投保金額：不顯示會誤導的合計，請人填清單下方的欄位
     if (needInsured(inp)) { $("total").textContent = "—"; $("sum").textContent = "列了公司獎金，請在清單下方填「健保月投保金額」才算得出來。"; }
     if (wz) wz.refresh();
+    var pay = r.pay, wages = r.rows.filter(function (x) { return x.wage; }), anyBonus = wages.some(function (x) { return x.type === "bonus"; });
+    $("pay").hidden = !wages.length || !pay.gross;
+    var anyPart = wages.some(function (x) { return x.type === "parttime"; }), wl = anyBonus && anyPart ? "獎金與兼職" : anyBonus ? "年終獎金" : "兼職薪資";
+    $("pay-h").textContent = wl + "實拿";
+    if (pay.unknown) { $("pay-net").textContent = "—"; $("pay-sum").textContent = "填「健保月投保金額」後才算得出補充保費與實拿。"; }
+    else {
+      $("pay-net").textContent = (pay.odd ? "約 " : "") + F.money(pay.net);
+      if (pay.gross) $("sum").textContent = wl + "實拿" + (pay.odd ? "約 " : " ") + F.money(pay.net) + "（" + hit + " 筆被扣補充保費）";
+      $("pay-sum").textContent = (anyBonus && anyPart ? "獎金與兼職薪資" : anyBonus ? "獎金" : "兼職薪資") + " " + F.num(pay.gross) + " 元，預扣所得稅 " + F.num(pay.withheld) + " 元、補充保費 " + F.num(pay.premium) + " 元。5% 是預扣，不是最終稅額，隔年 5 月報稅多退少補；入帳年份 " + r.year + " 年（進階可改）" +
+        (r.whProvisional ? "；" + r.year + " 年起扣標準財政部還沒公告，暫用 " + F.num(r.wh) + " 元" : "") + "。";
+    }
     $("rows").innerHTML = r.rows.map(function (x) {
+      if (x.wage) x = Object.assign({}, x, { why: x.why + "；" + x.taxWhy + (x.withheld ? " " + x.withheld + " 元" : "") });
       return "<tr><td>" + x.name + "<small>" + x.why.replace(/(\d{4,})/g, function (d) { return F.num(+d); }) + "</small></td><td class=n>" + F.num(x.amount) +
         "</td><td class=n>" + F.num(x.premium) + "</td></tr>";
     }).join("");
   }
   $("copy").addEventListener("click", function () {
     if (!last) return;
-    var lines = last.r.rows.map(function (x, k) { return (k + 1) + ". " + x.name + " " + F.num(x.amount) + " 元 → 補充保費 " + F.num(x.premium) + " 元（" + x.why + "）"; });
+    var nf = function (s) { return s.replace(/(\d{4,})/g, function (d) { return F.num(+d); }); };
+    var lines = last.r.rows.map(function (x, k) { return (k + 1) + ". " + x.name + " " + F.num(x.amount) + " 元 → 補充保費 " + F.num(x.premium) + " 元" + (x.wage ? "、預扣所得稅 " + F.num(x.withheld) + " 元" : "") + "（" + nf(x.why) + "）"; });
     var text = "我用 Sumpan 算盤的試算工具算了 " + last.r.year + " 年的二代健保補充保費（費率 2.11%），結果如下：\n" + lines.join("\n") +
-      "\n合計 " + F.num(last.r.total) + " 元。\n請解釋這個計算過程，以及每一筆適用的健保署規則。請不要提供投資買賣建議。";
+      "\n合計 " + F.num(last.r.total) + " 元。\n" + (last.r.pay.gross && !last.r.pay.unknown ? $("pay-h").textContent.replace("實拿", "") + "合計 " + F.num(last.r.pay.gross) + " 元，預扣所得稅 5% 共 " + F.num(last.r.pay.withheld) + " 元（起扣標準 " + F.num(last.r.wh) + " 元" + (last.r.whProvisional ? "，暫用" : "") + "），實拿" + (last.r.pay.odd ? "約 " : " ") + F.num(last.r.pay.net) + " 元。\n" : "") + "請解釋這個計算過程，以及每一筆適用的健保署規則與薪資所得扣繳規定。請不要提供投資買賣建議。";
     F.copy(text, $("copy-msg"));
   });
   var saved = F.store(KEY);

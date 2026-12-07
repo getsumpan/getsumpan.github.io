@@ -37,7 +37,7 @@
 <main>
 <div class="wrap">
 <h1>二代健保補充保費一次算</h1>
-<p class="lede">把股利、年終、兼職、租金一筆一筆列進來，馬上知道會被扣多少補充保費。資料只存在這台裝置，不會上傳。</p>
+<p class="lede">把股利、年終、兼職、租金一筆一筆列進來，馬上知道會被扣多少補充保費；年終獎金連預扣的所得稅一起算，直接看到實拿多少。資料只存在這台裝置，不會上傳。</p>
 
 <div class="calc">
 <div class="wiz simple" id="wiz">
@@ -98,11 +98,12 @@
 <div aria-live="polite" data-dock data-dock-zero="這些都不用繳補充保費"><p class="note" id="res-year">試算結果</p>
 <p class="big" id="total">NT$0</p>
 <p class="verdict-sub" id="sum"></p></div>
+<div class="paybox" id="pay" hidden><b id="pay-h">年終獎金實拿</b><p class="pay-net" id="pay-net"></p><p class="note" id="pay-sum"></p></div>
 <table class="list"><thead><tr><th>這筆錢</th><th class="n">金額</th><th class="n">補充保費</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="ai"><b>想再問清楚？</b> 把這份試算整理成問題，複製到你自己的 AI 問。財務數字只會放進你的剪貼簿，不會帶進網址。
 <div class="row"><button type="button" id="copy">複製提問</button><button type="button" id="clear">清除這台裝置的資料</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">開 ChatGPT</a><a href="https://gemini.google.com/" target="_blank" rel="noopener">開 Gemini</a><a href="https://claude.ai/new" target="_blank" rel="noopener">開 Claude</a></div>
 <span class="note" id="copy-msg" aria-live="polite"></span></div>
-<div class="warnbox"><b>沒有算到的項目</b><ul><li>雇主或自營業主以投保金額扣抵股利</li><li>投保單位負擔的部分</li><li>信託財產</li></ul><b>ETF 配息</b>：只填股利或利息所得部分；收益平準金與資本利得不扣，以投信或集保通知為準。<br>結果僅供參考，不是申報或節費建議；實際扣費以扣費單位與健保署為準。</div>
+<div class="warnbox"><b>沒有算到的項目</b><ul><li>雇主或自營業主以投保金額扣抵股利</li><li>實拿不含公司另扣的勞保費、健保費、勞退自提、職工福利金；年終併入當月薪水發放時，扣法依公司薪資單</li><li>投保單位負擔的部分</li><li>信託財產</li></ul><b>ETF 配息</b>：只填股利或利息所得部分；收益平準金與資本利得不扣，以投信或集保通知為準。<br>結果僅供參考，不是申報或節費建議；實際扣費以扣費單位與健保署為準。</div>
 <!-- sub:v1 --><p class="sub"><span>補充保費、稅制變動提醒，寄到你的信箱</span><a href="https://getsumpan.substack.com/subscribe" target="_blank" rel="noopener">免費訂閱</a><small>電子報由 Substack 寄送，隨時可退訂。</small></p>
 </section>
 </div>
@@ -116,7 +117,14 @@
 <li><b>投保公司獎金</b>：全年累計超過當月投保金額 4 倍的部分才扣。</li>
 <li><b>租金</b>：租客是公司、機關、團體才扣；租客是個人不扣。</li>
 </ul>
-<p class="note">來源：健保署〈115 年投保單位（雇主）及保險對象補充保險費資料簡表〉、〈二代健保補充保險費簡介〉（115.01.05 版）；2027 年最低工資每月 30,900 元（行政院 2026 年 10 月核定，2027/1/1 起）。費率 2.11%：預計 2027 年不變（衛福部 2026-09-24 新聞稿：116 年度以現行一般費率 5.17% 推估，安全準備約 1.01 個月，符合法定 1～3 個月；補充保險費率依健保法第 33 條隨一般費率調整）。截至 2026-12-07 未見調整公告。利息、股利改年度結算的構想，行政院 2025-11-06 指示暫緩，未修法，仍逐筆扣。最後查核：2026-12-07。</p>
+<h2>年終獎金預扣的所得稅</h2>
+<ul>
+<li><b>獎金、兼職薪資</b>：每次發放達起扣標準，公司先扣 5% 所得稅；未達不扣。</li>
+<li><b>起扣標準</b>：2026 年 90,501 元（115 年度）。2027 年財政部還沒公告，暫用 90,501 元，公告後更新。</li>
+<li><b>不是多繳</b>：預扣的稅隔年 5 月報稅時多退少補。</li>
+<li>本工具適用在台灣住滿 183 天的人；外籍人士未住滿 183 天的扣繳率不同。</li>
+</ul>
+<p class="note">來源：健保署〈115 年投保單位（雇主）及保險對象補充保險費資料簡表〉、〈二代健保補充保險費簡介〉（115.01.05 版）；薪資所得扣繳辦法第 6、7 條與財政部稅務入口網「薪資所得如何辦理扣繳？」（115 年度起扣標準 90,501 元）；2027 年最低工資每月 30,900 元（行政院 2026 年 10 月核定，2027/1/1 起）。費率 2.11%：預計 2027 年不變（衛福部 2026-09-24 新聞稿：116 年度以現行一般費率 5.17% 推估，安全準備約 1.01 個月，符合法定 1～3 個月；補充保險費率依健保法第 33 條隨一般費率調整）。截至 2026-12-07 未見調整公告。利息、股利改年度結算的構想，行政院 2025-11-06 指示暫緩，未修法，仍逐筆扣。最後查核：2026-12-07。</p>
 <p>相關工具：<a href="../dividend-tax/">股利合併 vs 分離課稅試算</a>、<a href="../labor-pension/">勞退自提節稅試算</a>。</p>
 </section>
 </div>

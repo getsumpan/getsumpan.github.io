@@ -2,12 +2,15 @@
  * 規則來源：健保署「115年投保單位(雇主)及保險對象補充保險費資料簡表」、「二代健保補充保險費簡介」(115.01.05 版)。
  * 費率 2.11%（110/1/1 起）。單次給付上限 1,000 萬。兼職薪資下限：達當年最低工資（2026 年 29,500；2027 年 30,900，行政院 2026-10 核定）。
  * 執行業務、股利、利息、租金下限：單次達 20,000。獎金：全年累計超過當月投保金額 4 倍的部分。
- * 金額一律整數元，保費四捨五入到元。 */
+ * 金額一律整數元，保費四捨五入到元。
+ * 年終實拿（CH-2026-10）：獎金、兼職薪資每次給付達「薪資所得扣繳稅額表無配偶及受扶養親屬者之起扣標準」預扣 5%（薪資所得扣繳辦法第 6、7 條；
+ * 115 年度 90,501 元，財政部稅務入口網 1505 題）。116 年度尚未公告，暫用 90,501（FM-08-04 PV-09）。法規未定尾數，5% 有角時四捨五入到元並標「約」。 */
 (function (root) {
   "use strict";
   var RATE_NUM = 211, RATE_DEN = 10000;           // 2.11%
   var CAP = 10000000, THRESH = 20000;
   var MIN_WAGE = { 2026: 29500, 2027: 30900 };
+  var WH = { 2026: 90501, 2027: 90501 }, WH_PROVISIONAL = { 2026: false, 2027: true }, WH_PCT = 5;   // 非每月給付薪資起扣標準、扣繳率
   var TYPES = ["bonus", "parttime", "pro", "dividend", "interest", "rent"];
   var NAMES = { bonus: "獎金", parttime: "兼職薪資", pro: "執行業務收入", dividend: "股利", interest: "利息", rent: "租金" };
 
@@ -22,7 +25,7 @@
   function calc(inp) {
     var year = String(inp.year) === "2027" ? 2027 : 2026, mw = MIN_WAGE[year];
     var st = inp.status || "employee", midlow = !!inp.midlow, insured = n(inp.insured), four = insured * 4;
-    var cum = n(inp.priorBonus), total = 0, rows = [];
+    var cum = n(inp.priorBonus), total = 0, rows = [], wh = WH[year], tax = { gross: 0, withheld: 0, premium: 0, unknown: false, odd: false };
     (inp.items || []).forEach(function (it) {
       var type = TYPES.indexOf(it.type) >= 0 ? it.type : "dividend", amt = n(it.amount);
       var base = 0, why = "", eff = type;
@@ -51,11 +54,21 @@
         else why = "單次未達 " + th + " 元，不扣" + (midlow ? "（特定身分門檻為最低工資）" : "");
       }
       var p = prem(base); total += p;
-      rows.push({ type: type, name: NAMES[type], amount: amt, base: base, premium: p, why: why });
+      var row = { type: type, name: NAMES[type], amount: amt, base: base, premium: p, why: why };
+      if (type === "bonus" || type === "parttime") {   // 薪資類：預扣所得稅 5%（與健保投保身分無關）
+        row.wage = true; row.withheld = amt >= wh ? rHalfUp(amt * WH_PCT, 100) : 0;
+        row.taxWhy = amt >= wh ? "單次達 " + wh + " 元，預扣所得稅 5%" : "單次未達 " + wh + " 元，不預扣所得稅";
+        row.net = amt - row.withheld - p;
+        tax.gross += amt; tax.withheld += row.withheld; tax.premium += p;
+        if (amt >= wh && (amt * WH_PCT) % 100) tax.odd = true;
+        if (eff === "bonus" && !insured && st !== "low" && st !== "none") tax.unknown = true;
+      }
+      rows.push(row);
     });
-    return { year: year, minWage: mw, rows: rows, total: total, bonusCum: cum };
+    tax.net = tax.gross - tax.withheld - tax.premium;
+    return { year: year, minWage: mw, rows: rows, total: total, bonusCum: cum, wh: wh, whProvisional: WH_PROVISIONAL[year], pay: tax };
   }
-  var api = { calc: calc, MIN_WAGE: MIN_WAGE, NAMES: NAMES, TYPES: TYPES, CAP: CAP, THRESH: THRESH };
+  var api = { calc: calc, MIN_WAGE: MIN_WAGE, WH: WH, NAMES: NAMES, TYPES: TYPES, CAP: CAP, THRESH: THRESH };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SumpanNHI = api;
 })(this);
