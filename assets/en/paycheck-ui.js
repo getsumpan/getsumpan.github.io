@@ -39,7 +39,11 @@
   var FIELDS = ["amount", "hours", "freq", "k401", "health", "after", "credits", "other", "ded", "extra", "caAllow", "caEst", "ilAllow", "ilAllow2", "azPct"];
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
+  // after New Year, open the new tax year by default (pay date decides the year); a saved year only counts in the year it was saved
+  var nowY = new Date().getFullYear();
+  if (DATA.years[String(nowY)]) setRadio("year", String(nowY));
   if (saved && typeof saved === "object") {
+    if (saved.savedIn !== nowY) delete saved.year;
     FIELDS.forEach(function (k) { if (k !== "freq" && k !== "azPct" && typeof saved[k] === "string" && f[k]) f[k].value = saved[k].slice(0, 20); });
     var OK = { pay: ["year", "hour"], status: ["s", "mfj", "hoh"], year: ["2026", "2027"] };
     Object.keys(OK).forEach(function (k) { if (OK[k].indexOf(saved[k]) >= 0) setRadio(k, saved[k]); });
@@ -91,7 +95,7 @@
     var st = f.state.value;
     $("opt-ca").hidden = st !== "CA"; $("opt-il").hidden = st !== "IL"; $("opt-az").hidden = st !== "AZ"; $("opt-wa").hidden = st !== "WA";
     var s = {}; FIELDS.forEach(function (k) { s[k] = f[k].value; });
-    s.pay = radio("pay"); s.status = radio("status"); s.year = radio("year"); s.step2 = f.step2.checked; s.waEx = f.waEx.checked; s.state = st;
+    s.pay = radio("pay"); s.status = radio("status"); s.year = radio("year"); s.step2 = f.step2.checked; s.waEx = f.waEx.checked; s.state = st; s.savedIn = new Date().getFullYear();
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: nothing saved */ }
 
     var i = inputs(), r = P.calc(DATA, i), n = r.periods;
