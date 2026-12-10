@@ -99,7 +99,7 @@
       2027: {
         fed: {
           src: ["irs2027", "p15t"],
-          note: "2027 federal figures use the IRS's final 2027 brackets and standard deduction. As of December 2026, the 2027 Publication 15-T is still a draft that shows 2026 figures as placeholders, so the 2026 W-4 adjustment amounts are used ($8,600, or $12,900 if married filing jointly). We'll recheck when the final version is out.",
+          note: "2027 federal figures use the IRS's final 2027 brackets and standard deduction and the final 2027 Publication 15-T (released December 2026). The W-4 adjustment amounts are $8,600, or $12,900 if married filing jointly.",
           std: { s: 16600, mfj: 33200, hoh: 24925 },
           adj: { s: 8600, mfj: 12900, hoh: 8600 },
           brackets: {
