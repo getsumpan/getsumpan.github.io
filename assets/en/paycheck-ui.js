@@ -60,8 +60,9 @@
   if (qYear && DATA.years[qYear[1]]) setRadio("year", qYear[1]);
   // a link like ?salary=75000 (from a salary page) opens that annual salary
   var qSal = /[?&]salary=(\d{4,7})(?:&|#|$)/.exec(location.search);
-  if (qSal) { setRadio("pay", "year"); f.amount.value = (+qSal[1]).toLocaleString("en-US"); }
-  // drop the parameters so a later manual choice survives a reload
+  // the salary page shows single, paid every two weeks, so start from the same choices
+  if (qSal) { setRadio("pay", "year"); setRadio("status", "s"); f.freq.value = "26"; f.amount.value = (+qSal[1]).toLocaleString("en-US"); }
+  // drop the parameters (and any others, such as utm tags) so a later manual choice survives a reload
   if (qYear || qSal) try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* ignore */ }
 
   function inputs(over) {
