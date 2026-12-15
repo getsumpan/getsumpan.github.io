@@ -66,7 +66,7 @@
   if (qYear || qSal) try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* ignore */ }
 
   function inputs(over) {
-    var year = +radio("year") || DATA.defaultYear, periods = +f.freq.value, hourly = radio("pay") === "hour";
+    var year = over && over.year || +radio("year") || DATA.defaultYear, periods = +f.freq.value, hourly = radio("pay") === "hour";
     var gross = hourly ? parse(f.amount.value) * Math.min(parse(f.hours.value), 100) * 52 : parse(f.amount.value);
     if (over && over.gross != null) gross = over.gross;
     var state = over && over.state || f.state.value;
@@ -108,7 +108,7 @@
     $("r-cap").textContent = "Take-home pay, " + FREQ[n] + " · " + S.name + " · " + i.year;
     if (!r.gross) {
       $("r-net").textContent = "$0"; $("r-sum").textContent = hourly ? "Enter your hourly wage and hours per week." : "Enter your annual salary.";
-      $("r-bar").replaceChildren(); $("r-rows").replaceChildren(); $("r-notes").replaceChildren(); $("cmp").replaceChildren(); return;
+      $("r-bar").replaceChildren(); $("r-rows").replaceChildren(); $("r-notes").replaceChildren(); $("cmp").replaceChildren(); $("yoy").hidden = true; return;
     }
     var share = r.taxes / r.gross;
     if (r.early != null) {
@@ -157,6 +157,7 @@
     if (i.w4.step2) notes.appendChild(el("li", "Step 2 checked: this job withholds as if it pays half of the household's standard deduction and brackets. The W-4 instructions say to check the box on the W-4 for each of the two jobs."));
     if (r.net < 0) notes.appendChild(el("li", "Your deductions and withholding add up to more than your pay. Check the per-paycheck amounts you entered.", "warn"));
     if (DATA.years[i.year].fed.note) notes.appendChild(el("li", DATA.years[i.year].fed.note));
+    yoy(st);
 
     // calculation steps
     var steps = $("r-steps"); steps.replaceChildren();
@@ -179,6 +180,44 @@
       cmp.appendChild(li);
     });
     whatIf();
+  }
+
+  // same pay, newest tax year vs the year before: how much more or less you take home each month, and which items cause it
+  var YRS = Object.keys(DATA.years).map(Number).sort(), Y1 = YRS[YRS.length - 1], Y0 = YRS[YRS.length - 2];
+  var WHY = { fed: "higher brackets and standard deduction", ss: "the wage base rises to " + (Y1 && DATA.years[Y1].fica.ssBase ? dollars(DATA.years[Y1].fica.ssBase) : "") };
+  function pct(x) { return (Math.round(x * 1e5) / 1e3) + "%"; }
+  function yoy(st) {
+    var box = $("yoy");
+    if (!Y0) { box.hidden = true; return; }
+    var a = P.calc(DATA, inputs({ year: Y0, state: st })), b = P.calc(DATA, inputs({ year: Y1, state: st })), d = b.net - a.net;
+    box.hidden = false;
+    $("yoy-h").textContent = "Same pay in " + Y1 + " vs " + Y0;
+    $("yoy-net").textContent = Math.abs(d) < 0.5 ? "About the same take-home pay in " + Y1 + "." :
+      cents(Math.abs(d) / 12) + " " + (d > 0 ? "more" : "less") + " a month in " + Y1 + " (" + (d > 0 ? "+" : "") + dollars(d) + " a year).";
+    $("yoy-sub").textContent = "Per paycheck, averaged over the year: " + cents(a.perPeriod) + " in " + Y0 + ", " + cents(b.perPeriod) + " in " + Y1 + ". Same pay, deductions and W-4 for both years.";
+    var tb = $("yoy-rows"); tb.replaceChildren();
+    var rows = b.lines.map(function (l) {
+      var o = a.lines.filter(function (x) { return x.key === l.key && (l.key !== "x" || x.name.replace(/\s*\(.*\)$/, "") === l.name.replace(/\s*\(.*\)$/, "")); })[0];
+      var nm = l.key === "x" && o && o.name !== l.name ? l.name.replace(/\s*\(.*\)$/, "") + " (" + (o.name.match(/\(([^)]*)\)$/) || [, ""])[1] + " → " + (l.name.match(/\(([^)]*)\)$/) || [, ""])[1] + ")" : l.name.replace(/\s*\(.*\)$/, "");
+      var why = WHY[l.key] || (l.key === "state" ? "new " + Y1 + " withholding tables" : "");
+      if (l.key === "x" && o && o.name === l.name) {       // rate change not in the item's name: show it from the data
+        var pr = function (y) { return (DATA.years[y].states[st].payroll || []).filter(function (q) { return q.name === l.name; })[0]; }, p0 = pr(Y0), p1 = pr(Y1);
+        if (p0 && p1 && p0.rate !== p1.rate) why = "employee rate " + pct(p0.rate) + " → " + pct(p1.rate) + " of wages";
+      }
+      return { name: nm, why: why, v: (o ? o.annual : 0) - l.annual };    // positive = less tax = more take-home
+    });
+    a.lines.forEach(function (o) {                      // an item that exists only in the older year (dropped later)
+      if (!b.lines.some(function (l) { return l.key === o.key && l.name.replace(/\s*\(.*\)$/, "") === o.name.replace(/\s*\(.*\)$/, ""); }) && o.annual)
+        rows.push({ name: o.name, why: "not withheld in " + Y1, v: o.annual });
+    });
+    rows = rows.filter(function (x) { return Math.abs(x.v) >= 0.005; });
+    rows.forEach(function (x) {
+      var tr = el("tr"), td = el("td", x.name); if (x.why) td.appendChild(el("small", x.why));
+      tr.appendChild(td); tr.appendChild(el("td", (x.v > 0 ? "+" : "") + cents(x.v / 12), "n")); tr.appendChild(el("td", (x.v > 0 ? "+" : "") + dollars(x.v), "n")); tb.appendChild(tr);
+    });
+    if (!rows.length) { var tr = el("tr", null, "muted"), td = el("td", "No tax item changes for this pay."); td.colSpan = 3; tr.appendChild(td); tb.appendChild(tr); }
+    var S1 = DATA.years[Y1].states[st];
+    $("yoy-note").textContent = "Plus means more money in your paycheck. Rows are rounded, so they may not add up exactly. " + (S1.stale ? S1.stale + " " : "") + "Paychecks paid on or after January 1, " + Y1 + " use " + Y1 + " rules.";
   }
 
   function whatIf() {
